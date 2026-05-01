@@ -118,12 +118,12 @@
     </LinearLayout>
 
     <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btnGoogleRegister"
+        android:id="@+id/btnGoogleLogin"
         android:layout_width="match_parent"
         android:layout_height="58dp"
         android:layout_marginTop="18dp"
         android:background="@drawable/google_button"
-        android:text="G   Sign up with Google"
+        android:text="G   Log in with Google"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
         android:textSize="16sp"

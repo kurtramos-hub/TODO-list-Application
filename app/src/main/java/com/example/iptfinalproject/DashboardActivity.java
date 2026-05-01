@@ -2,15 +2,15 @@ package com.example.iptfinalproject;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.ListView;
+import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -19,19 +19,15 @@ import java.util.HashMap;
 
 public class DashboardActivity extends AppCompatActivity {
 
-    TextView welcomeText, totalText;
-    EditText inputTitle, inputCategory, inputAmount;
-    Button btnAdd, btnUpdate, btnLogout;
-    ListView expenseListView;
-
     FirebaseAuth mAuth;
     FirebaseFirestore db;
 
-    ArrayList<Expense> expenseArrayList;
-    ArrayList<String> expenseDisplayList;
-    ArrayAdapter<String> adapter;
+    TextView btnFilter, btnAdd, incomeTotalText, expenseTotalText;
+    LinearLayout navHome, navChart, navProfile;
 
-    String selectedExpenseId = null;
+    RecyclerView transactionRecyclerView;
+    ArrayList<TransactionGroup> transactionList;
+    TransactionAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,172 +43,118 @@ public class DashboardActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_dashboard);
 
-        welcomeText = findViewById(R.id.welcomeText);
-        totalText = findViewById(R.id.totalText);
-        inputTitle = findViewById(R.id.inputTitle);
-        inputCategory = findViewById(R.id.inputCategory);
-        inputAmount = findViewById(R.id.inputAmount);
-        btnAdd = findViewById(R.id.btnAdd);
-        btnUpdate = findViewById(R.id.btnUpdate);
-        btnLogout = findViewById(R.id.btnLogout);
-        expenseListView = findViewById(R.id.expenseListView);
-
-        welcomeText.setText("Welcome, " + mAuth.getCurrentUser().getEmail());
-
         db = FirebaseFirestore.getInstance();
 
-        expenseArrayList = new ArrayList<>();
-        expenseDisplayList = new ArrayList<>();
+        btnFilter = findViewById(R.id.btnFilter);
+        btnAdd = findViewById(R.id.btnAdd);
+        incomeTotalText = findViewById(R.id.incomeTotalText);
+        expenseTotalText = findViewById(R.id.expenseTotalText);
 
-        adapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_list_item_1,
-                expenseDisplayList
-        );
+        navHome = findViewById(R.id.navHome);
+        navChart = findViewById(R.id.navChart);
+        navProfile = findViewById(R.id.navProfile);
 
-        expenseListView.setAdapter(adapter);
+        transactionRecyclerView = findViewById(R.id.transactionRecyclerView);
+        transactionList = new ArrayList<>();
+        adapter = new TransactionAdapter(transactionList);
 
-        loadExpenses();
+        transactionRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        transactionRecyclerView.setAdapter(adapter);
 
-        btnAdd.setOnClickListener(v -> addExpense());
+        loadTransactions();
 
-        btnUpdate.setOnClickListener(v -> updateExpense());
-
-        expenseListView.setOnItemClickListener((parent, view, position, id) -> {
-            Expense expense = expenseArrayList.get(position);
-
-            selectedExpenseId = expense.getId();
-
-            inputTitle.setText(expense.getTitle());
-            inputCategory.setText(expense.getCategory());
-            inputAmount.setText(String.valueOf(expense.getAmount()));
+        btnAdd.setOnClickListener(v -> {
+            startActivity(new Intent(DashboardActivity.this, ExpenseActivity.class));
+            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
         });
 
-        expenseListView.setOnItemLongClickListener((parent, view, position, id) -> {
-            Expense expense = expenseArrayList.get(position);
+        btnFilter.setOnClickListener(v -> {
+            BottomSheetDialog bottomSheetDialog =
+                    new BottomSheetDialog(DashboardActivity.this);
 
-            db.collection("expenses")
-                    .document(expense.getId())
-                    .delete();
+            View view = getLayoutInflater()
+                    .inflate(R.layout.bottom_sheet_filter, null);
 
-            Toast.makeText(this, "Expense deleted", Toast.LENGTH_SHORT).show();
-
-            return true;
+            bottomSheetDialog.setContentView(view);
+            bottomSheetDialog.show();
         });
 
-        btnLogout.setOnClickListener(v -> {
-            mAuth.signOut();
-            startActivity(new Intent(this, LoginActivity.class));
+        navChart.setOnClickListener(v -> {
+            startActivity(new Intent(DashboardActivity.this, ChartActivity.class));
+            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
+            finish();
+        });
+
+        navProfile.setOnClickListener(v -> {
+            startActivity(new Intent(DashboardActivity.this, ProfileActivity.class));
+            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
             finish();
         });
     }
 
-    private void addExpense() {
-
-        String title = inputTitle.getText().toString().trim();
-        String category = inputCategory.getText().toString().trim();
-        String amountText = inputAmount.getText().toString().trim();
-
-        if (title.isEmpty()) {
-            inputTitle.setError("Required");
-            return;
-        }
-
-        if (category.isEmpty()) {
-            inputCategory.setError("Required");
-            return;
-        }
-
-        if (amountText.isEmpty()) {
-            inputAmount.setError("Required");
-            return;
-        }
-
-        double amount = Double.parseDouble(amountText);
-
-        HashMap<String, Object> expense = new HashMap<>();
-        expense.put("title", title);
-        expense.put("category", category);
-        expense.put("amount", amount);
-
-        db.collection("expenses")
-                .add(expense)
-                .addOnSuccessListener(documentReference -> {
-                    Toast.makeText(this, "Expense added", Toast.LENGTH_SHORT).show();
-                    clearFields();
-                    loadExpenses();
-                });
-    }
-
-    private void loadExpenses() {
-
-        db.collection("expenses")
+    private void loadTransactions() {
+        db.collection("transactions")
+                .whereEqualTo("userId", mAuth.getCurrentUser().getUid())
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
 
-                    expenseArrayList.clear();
-                    expenseDisplayList.clear();
+                    transactionList.clear();
 
-                    double total = 0;
+                    HashMap<String, TransactionGroup> groupedMap = new HashMap<>();
+
+                    double totalIncome = 0;
+                    double totalExpense = 0;
 
                     for (var doc : queryDocumentSnapshots) {
 
-                        Expense expense = new Expense(
-                                doc.getId(),
-                                doc.getString("title"),
-                                doc.getString("category"),
-                                doc.getDouble("amount")
+                        String category = doc.getString("category");
+                        String type = doc.getString("type");
+                        Double amountValue = doc.getDouble("amount");
+                        Long timestampValue = doc.getLong("timestamp");
+                        String sessionId = doc.getString("sessionId");
+
+                        if (amountValue == null || timestampValue == null) {
+                            continue;
+                        }
+
+                        if (sessionId == null) {
+                            sessionId = doc.getId();
+                        }
+
+                        Transaction transaction = new Transaction(
+                                category,
+                                type,
+                                amountValue,
+                                timestampValue
                         );
 
-                        expenseArrayList.add(expense);
+                        if (!groupedMap.containsKey(sessionId)) {
+                            groupedMap.put(sessionId, new TransactionGroup(sessionId, type));
+                        }
 
-                        total += expense.getAmount();
+                        groupedMap.get(sessionId).addTransaction(transaction);
 
-                        expenseDisplayList.add(
-                                expense.getTitle() +
-                                        "\nCategory: " + expense.getCategory() +
-                                        "\nAmount: ₱" + expense.getAmount()
-                        );
+                        if ("Income".equals(type)) {
+                            totalIncome += amountValue;
+                        } else {
+                            totalExpense += amountValue;
+                        }
                     }
 
-                    totalText.setText("Total: ₱" + total);
+                    transactionList.addAll(groupedMap.values());
+
+                    incomeTotalText.setText("₱ " + totalIncome);
+                    expenseTotalText.setText("₱ " + totalExpense);
 
                     adapter.notifyDataSetChanged();
                 });
     }
 
-    private void updateExpense() {
-
-        if (selectedExpenseId == null) {
-            Toast.makeText(this, "Select expense first", Toast.LENGTH_SHORT).show();
-            return;
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (mAuth != null && mAuth.getCurrentUser() != null) {
+            loadTransactions();
         }
-
-        String title = inputTitle.getText().toString().trim();
-        String category = inputCategory.getText().toString().trim();
-        String amountText = inputAmount.getText().toString().trim();
-
-        double amount = Double.parseDouble(amountText);
-
-        HashMap<String, Object> updated = new HashMap<>();
-        updated.put("title", title);
-        updated.put("category", category);
-        updated.put("amount", amount);
-
-        db.collection("expenses")
-                .document(selectedExpenseId)
-                .update(updated)
-                .addOnSuccessListener(unused -> {
-                    Toast.makeText(this, "Updated", Toast.LENGTH_SHORT).show();
-                    clearFields();
-                    loadExpenses();
-                });
-    }
-
-    private void clearFields() {
-        inputTitle.setText("");
-        inputCategory.setText("");
-        inputAmount.setText("");
-        selectedExpenseId = null;
     }
 }
