@@ -6,17 +6,27 @@ public class Transaction {
     private String type;
     private double amount;
     private long timestamp;
+    private String id;
+    private String sessionId;
 
     public Transaction() {
     }
 
-    public Transaction(String category, String type, double amount, long timestamp) {
+    public Transaction(String id, String category, String type, double amount, long timestamp, String sessionId) {
+        this.id = id;
         this.category = category;
         this.type = type;
         this.amount = amount;
         this.timestamp = timestamp;
+        this.sessionId = sessionId;
+    }
+    public String getId() {
+        return id;
     }
 
+    public String getSessionId() {
+        return sessionId;
+    }
     public String getCategory() {
         return category;
     }
@@ -24,6 +34,7 @@ public class Transaction {
     public String getType() {
         return type;
     }
+
 
     public double getAmount() {
         return amount;

@@ -15,7 +15,6 @@
 
         <activity android:name=".LoginActivity" />
         <activity android:name=".RegisterActivity" />
-        <activity android:name=".DashboardActivity" />
         <activity android:name=".ForgotPasswordActivity" />
         <activity android:name=".ResetSentActivity" />
         <activity android:name=".ChartActivity" />
@@ -24,8 +23,7 @@
         <activity android:name=".IncomeActivity"/>
 
         <!-- Main Activity -->
-        <activity
-            android:name=".MainActivity"
+        <activity android:name=".DashboardActivity"
             android:exported="true">
 
             <intent-filter>

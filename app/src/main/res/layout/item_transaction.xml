@@ -2,11 +2,10 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="28dp"
+    android:layout_marginBottom="18dp"
     android:background="@drawable/transaction_card_bg"
     android:orientation="vertical">
 
-    <!-- Card Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="40dp"
@@ -21,7 +20,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="4/30   Thu"
+            android:text="4/30 Thu"
             android:textColor="#DADADA"
             android:textSize="14sp" />
 
@@ -29,13 +28,11 @@
             android:id="@+id/headerTotalText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Income: ₱ 000   Expense: ₱ 000"
+            android:text="Income: ₱ 0   Expense: ₱ 0"
             android:textColor="#DADADA"
-            android:textSize="14sp" />
-
+            android:textSize="12sp" />
     </LinearLayout>
 
-    <!-- Transaction rows go here -->
     <LinearLayout
         android:id="@+id/transactionContainer"
         android:layout_width="match_parent"

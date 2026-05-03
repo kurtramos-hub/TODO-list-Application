@@ -31,4 +31,7 @@ public class TransactionGroup {
     public double getTotalAmount() {
         return totalAmount;
     }
+    public String getSessionId() {
+        return sessionId;
+    }
 }
