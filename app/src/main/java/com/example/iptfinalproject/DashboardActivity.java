@@ -2,10 +2,10 @@ package com.example.iptfinalproject;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -23,13 +23,15 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Locale;
 
 public class DashboardActivity extends AppCompatActivity {
 
     FirebaseAuth mAuth;
     FirebaseFirestore db;
 
-    TextView btnFilter, btnAdd, incomeTotalText, expenseTotalText;
+    TextView btnAdd, incomeTotalText, expenseTotalText;
+    ImageView btnFilter;
     LinearLayout navHome, navChart, navProfile;
 
     RecyclerView transactionRecyclerView;
@@ -79,7 +81,9 @@ public class DashboardActivity extends AppCompatActivity {
 
                     @Override
                     public void onEdit(TransactionGroup group) {
-                        showCardOptions(group);
+                        if (group.getTransactions() != null && !group.getTransactions().isEmpty()) {
+                            showCardOptions(group.getTransactions().get(0));
+                        }
                     }
                 }
         );
@@ -214,162 +218,67 @@ public class DashboardActivity extends AppCompatActivity {
         }
     }
 
-    private void showCardOptions(TransactionGroup group) {
-        BottomSheetDialog dialog = new BottomSheetDialog(DashboardActivity.this);
+    private void showCardOptions(Transaction transaction) {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View view = getLayoutInflater().inflate(R.layout.item_edit_row, null);
+        dialog.setContentView(view);
 
-        LinearLayout mainLayout = new LinearLayout(this);
-        mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.setPadding(34, 30, 34, 30);
-        mainLayout.setBackgroundColor(0xFF151515);
+        Spinner categorySpinner = view.findViewById(R.id.editCategorySpinner);
+        EditText amountInput = view.findViewById(R.id.editAmountInput);
+        AppCompatButton btnUpdate = view.findViewById(R.id.btnUpdate);
+        AppCompatButton btnDelete = view.findViewById(R.id.btnDelete);
 
-        TextView title = new TextView(this);
-        title.setText("Edit Transaction");
-        title.setTextColor(0xFFFFFFFF);
-        title.setTextSize(20);
-        title.setPadding(10, 10, 10, 30);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        mainLayout.addView(title);
+        // 1. Setup Spinner Categories based on type
+        String[] categories = transaction.getType().equalsIgnoreCase("Income") ?
+                new String[]{"Allowance", "Salary", "Investment", "Bonus", "Part-time"} :
+                new String[]{"Transport", "Food", "Entertainment", "Grocery", "Electronics", "Gifts", "Clothing", "Beauty", "Medical"};
 
-        for (Transaction transaction : group.getTransactions()) {
+        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this,
+                R.layout.spinner_item, categories);
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        categorySpinner.setAdapter(spinnerAdapter);
 
-            LinearLayout itemLayout = new LinearLayout(this);
-            itemLayout.setOrientation(LinearLayout.VERTICAL);
-            itemLayout.setPadding(0, 0, 0, 34);
-
-            TextView categoryLabel = new TextView(this);
-            categoryLabel.setText("Category");
-            categoryLabel.setTextColor(0xFFFFFFFF);
-            categoryLabel.setTextSize(14);
-
-            Spinner categorySpinner = new Spinner(this);
-
-            String[] categories;
-
-            if ("Income".equals(transaction.getType())) {
-                categories = new String[]{
-                        "Allowance",
-                        "Salary",
-                        "Investment",
-                        "Bonus",
-                        "Part-time"
-                };
-            } else {
-                categories = new String[]{
-                        "Transport",
-                        "Food",
-                        "Entertainment",
-                        "Grocery",
-                        "Electronics",
-                        "Gifts",
-                        "Clothing",
-                        "Beauty",
-                        "Medical"
-                };
+        // 2. Set Current Values
+        amountInput.setText(String.valueOf(transaction.getAmount()));
+        for (int i = 0; i < categories.length; i++) {
+            if (categories[i].equals(transaction.getCategory())) {
+                categorySpinner.setSelection(i);
+                break;
             }
-
-            ArrayAdapter<String> spinnerAdapter =
-                    new ArrayAdapter<>(
-                            this,
-                            android.R.layout.simple_spinner_dropdown_item,
-                            categories
-                    );
-
-            categorySpinner.setAdapter(spinnerAdapter);
-
-            for (int i = 0; i < categories.length; i++) {
-                if (categories[i].equals(transaction.getCategory())) {
-                    categorySpinner.setSelection(i);
-                    break;
-                }
-            }
-
-            TextView amountLabel = new TextView(this);
-            amountLabel.setText("Amount");
-            amountLabel.setTextColor(0xFFFFFFFF);
-            amountLabel.setTextSize(14);
-            amountLabel.setPadding(0, 18, 0, 0);
-
-            EditText amountInput = new EditText(this);
-            amountInput.setText(String.valueOf(transaction.getAmount()));
-            amountInput.setTextColor(0xFFFFFFFF);
-            amountInput.setHintTextColor(0xFFAAAAAA);
-            amountInput.setInputType(
-                    InputType.TYPE_CLASS_NUMBER |
-                            InputType.TYPE_NUMBER_FLAG_DECIMAL
-            );
-
-            LinearLayout buttonRow = new LinearLayout(this);
-            buttonRow.setOrientation(LinearLayout.HORIZONTAL);
-            buttonRow.setPadding(0, 18, 0, 0);
-
-            TextView saveBtn = new TextView(this);
-            saveBtn.setText("Save");
-            saveBtn.setTextColor(0xFF00D66B);
-            saveBtn.setTextSize(16);
-            saveBtn.setPadding(0, 18, 60, 18);
-            saveBtn.setTypeface(null, android.graphics.Typeface.BOLD);
-
-            TextView deleteBtn = new TextView(this);
-            deleteBtn.setText("Delete");
-            deleteBtn.setTextColor(0xFFFF4B3E);
-            deleteBtn.setTextSize(16);
-            deleteBtn.setPadding(0, 18, 0, 18);
-            deleteBtn.setTypeface(null, android.graphics.Typeface.BOLD);
-
-            buttonRow.addView(saveBtn);
-            buttonRow.addView(deleteBtn);
-
-            itemLayout.addView(categoryLabel);
-            itemLayout.addView(categorySpinner);
-            itemLayout.addView(amountLabel);
-            itemLayout.addView(amountInput);
-            itemLayout.addView(buttonRow);
-
-            mainLayout.addView(itemLayout);
-
-            saveBtn.setOnClickListener(v -> {
-                String updatedCategory = categorySpinner.getSelectedItem().toString();
-                String amountString = amountInput.getText().toString().trim();
-
-                if (amountString.isEmpty()) {
-                    Toast.makeText(this, "Enter amount first", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                double updatedAmount = Double.parseDouble(amountString);
-
-                HashMap<String, Object> updates = new HashMap<>();
-                updates.put("category", updatedCategory);
-                updates.put("amount", updatedAmount);
-
-                db.collection("transactions")
-                        .document(transaction.getId())
-                        .update(updates)
-                        .addOnSuccessListener(unused -> {
-                            Toast.makeText(this, "Updated", Toast.LENGTH_SHORT).show();
-                            loadTransactions();
-                        })
-                        .addOnFailureListener(e -> {
-                            Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                        });
-            });
-
-            deleteBtn.setOnClickListener(v -> {
-                db.collection("transactions")
-                        .document(transaction.getId())
-                        .delete()
-                        .addOnSuccessListener(unused -> {
-                            Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
-                            dialog.dismiss();
-                            loadTransactions();
-                        })
-                        .addOnFailureListener(e -> {
-                            Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                        });
-            });
         }
 
-        dialog.setContentView(mainLayout);
+        // 3. Update Logic
+        btnUpdate.setOnClickListener(v -> {
+            String newAmount = amountInput.getText().toString().trim();
+            String newCategory = categorySpinner.getSelectedItem().toString();
+
+            if (newAmount.isEmpty()) return;
+
+            HashMap<String, Object> updates = new HashMap<>();
+            updates.put("amount", Double.parseDouble(newAmount));
+            updates.put("category", newCategory);
+
+            db.collection("transactions").document(transaction.getId())
+                    .update(updates)
+                    .addOnSuccessListener(aVoid -> {
+                        Toast.makeText(this, "Transaction Updated", Toast.LENGTH_SHORT).show();
+                        loadTransactions(); // Refresh list
+                        dialog.dismiss();
+                    });
+        });
+
+        // 4. Delete Logic
+        btnDelete.setOnClickListener(v -> {
+            // Optional: Add an "Are you sure?" AlertDialog here
+            db.collection("transactions").document(transaction.getId())
+                    .delete()
+                    .addOnSuccessListener(aVoid -> {
+                        Toast.makeText(this, "Transaction Deleted", Toast.LENGTH_SHORT).show();
+                        loadTransactions(); // Refresh list
+                        dialog.dismiss();
+                    });
+        });
+
         dialog.show();
     }
 
@@ -474,8 +383,8 @@ public class DashboardActivity extends AppCompatActivity {
                                 ));
                     }
 
-                    incomeTotalText.setText("₱ " + totalIncome);
-                    expenseTotalText.setText("₱ " + totalExpense);
+                    incomeTotalText.setText(String.format(Locale.getDefault(), "₱ %.2f", totalIncome));
+                    expenseTotalText.setText(String.format(Locale.getDefault(), "₱ %.2f", totalExpense));
 
                     adapter.notifyDataSetChanged();
                 })

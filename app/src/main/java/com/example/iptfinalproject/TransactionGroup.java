@@ -1,6 +1,9 @@
 package com.example.iptfinalproject;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.Locale;
 
 public class TransactionGroup {
     private String sessionId;
@@ -33,5 +36,21 @@ public class TransactionGroup {
     }
     public String getSessionId() {
         return sessionId;
+    }
+
+    public String getDate() {
+        if (transactions != null && !transactions.isEmpty()) {
+            long timestamp = transactions.get(0).getTimestamp();
+            SimpleDateFormat sdf = new SimpleDateFormat("MMMM d, yyyy", Locale.getDefault());
+            return sdf.format(new Date(timestamp));
+        }
+        return "";
+    }
+
+    public String getCategory() {
+        if (transactions != null && !transactions.isEmpty()) {
+            return transactions.get(0).getCategory();
+        }
+        return "Unknown";
     }
 }

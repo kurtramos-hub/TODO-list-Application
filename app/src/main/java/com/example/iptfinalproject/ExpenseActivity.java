@@ -3,23 +3,33 @@ package com.example.iptfinalproject;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.AppCompatButton;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.Locale;
 
 public class ExpenseActivity extends AppCompatActivity {
 
-    TextView switchIcon, backButton, amountText;
+    // UI Elements
+    ImageButton backButton;
+    ImageView switchIcon;
+    EditText amountText; // Changed to EditText for system keyboard input
+    TextView btnToday;
 
-    TextView categoryTransport, categoryFood, categoryEntertainment,
+    // Category Containers
+    LinearLayout categoryTransport, categoryFood, categoryEntertainment,
             categoryGrocery, categoryElectronics, categoryGifts,
             categoryClothing, categoryBeauty, categoryMedical;
 
@@ -27,11 +37,10 @@ public class ExpenseActivity extends AppCompatActivity {
     FirebaseFirestore db;
 
     String selectedCategory = "";
-    String amount = "";
-
     String sessionId = String.valueOf(System.currentTimeMillis());
 
-    long selectedDate = 0;
+    // Default to current time so the user doesn't have to pick a date
+    long selectedDate = System.currentTimeMillis();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,33 +50,40 @@ public class ExpenseActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        switchIcon = findViewById(R.id.switchIcon);
+        // Initialize Views
         backButton = findViewById(R.id.backButton);
-        amountText = findViewById(R.id.amountText);
+        switchIcon = findViewById(R.id.switchIcon);
+        amountText = findViewById(R.id.amountText); // Matches the EditText in your XML
+        btnToday = findViewById(R.id.btnToday);
 
+        // 1. Set default date text to today immediately
+        updateDateText(selectedDate);
+
+        // 2. Setup Category Click Listeners
         setupCategories();
-        setupKeypad();
 
+        // 3. TYPE SECTION: Switch to IncomeActivity
         switchIcon.setOnClickListener(v -> {
-
-            startActivity(new Intent(
-                    ExpenseActivity.this,
-                    IncomeActivity.class
-            ));
-
-            overridePendingTransition(
-                    R.anim.slide_in_right,
-                    R.anim.slide_out_left
-            );
-
+            startActivity(new Intent(ExpenseActivity.this, IncomeActivity.class));
+            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
             finish();
         });
 
+        // 4. DATE PICKER: Opens dialog when date box is clicked
+        btnToday.setOnClickListener(v -> showDatePicker());
+
+        // 5. BACK BUTTON: Return to Dashboard
         backButton.setOnClickListener(v -> goToDashboard());
+
+        // 6. SAVE BUTTON: Validation and Firebase logic
+        findViewById(R.id.btnCheck).setOnClickListener(v -> {
+            if (validateInputs()) {
+                saveExpense();
+            }
+        });
     }
 
     private void setupCategories() {
-
         categoryTransport = findViewById(R.id.categoryTransport);
         categoryFood = findViewById(R.id.categoryFood);
         categoryEntertainment = findViewById(R.id.categoryEntertainment);
@@ -78,262 +94,106 @@ public class ExpenseActivity extends AppCompatActivity {
         categoryBeauty = findViewById(R.id.categoryBeauty);
         categoryMedical = findViewById(R.id.categoryMedical);
 
-        categoryTransport.setOnClickListener(v ->
-                selectCategory(categoryTransport, "Transport"));
-
-        categoryFood.setOnClickListener(v ->
-                selectCategory(categoryFood, "Food"));
-
-        categoryEntertainment.setOnClickListener(v ->
-                selectCategory(categoryEntertainment, "Entertainment"));
-
-        categoryGrocery.setOnClickListener(v ->
-                selectCategory(categoryGrocery, "Grocery"));
-
-        categoryElectronics.setOnClickListener(v ->
-                selectCategory(categoryElectronics, "Electronics"));
-
-        categoryGifts.setOnClickListener(v ->
-                selectCategory(categoryGifts, "Gifts"));
-
-        categoryClothing.setOnClickListener(v ->
-                selectCategory(categoryClothing, "Clothing"));
-
-        categoryBeauty.setOnClickListener(v ->
-                selectCategory(categoryBeauty, "Beauty"));
-
-        categoryMedical.setOnClickListener(v ->
-                selectCategory(categoryMedical, "Medical"));
+        categoryTransport.setOnClickListener(v -> selectCategory(categoryTransport, "Transport"));
+        categoryFood.setOnClickListener(v -> selectCategory(categoryFood, "Food"));
+        categoryEntertainment.setOnClickListener(v -> selectCategory(categoryEntertainment, "Entertainment"));
+        categoryGrocery.setOnClickListener(v -> selectCategory(categoryGrocery, "Grocery"));
+        categoryElectronics.setOnClickListener(v -> selectCategory(categoryElectronics, "Electronics"));
+        categoryGifts.setOnClickListener(v -> selectCategory(categoryGifts, "Gifts"));
+        categoryClothing.setOnClickListener(v -> selectCategory(categoryClothing, "Clothing"));
+        categoryBeauty.setOnClickListener(v -> selectCategory(categoryBeauty, "Beauty"));
+        categoryMedical.setOnClickListener(v -> selectCategory(categoryMedical, "Medical"));
     }
 
-    private void selectCategory(TextView selectedView, String category) {
-
+    private void selectCategory(LinearLayout selectedView, String category) {
         resetCategoryBackgrounds();
-
-        selectedView.setBackgroundResource(
-                R.drawable.category_selected
-        );
-
+        // Applies the blue highlight to the selected category container
+        selectedView.setBackgroundResource(R.drawable.category_selected);
         selectedCategory = category;
     }
 
     private void resetCategoryBackgrounds() {
-
-        categoryTransport.setBackground(null);
-        categoryFood.setBackground(null);
-        categoryEntertainment.setBackground(null);
-        categoryGrocery.setBackground(null);
-        categoryElectronics.setBackground(null);
-        categoryGifts.setBackground(null);
-        categoryClothing.setBackground(null);
-        categoryBeauty.setBackground(null);
-        categoryMedical.setBackground(null);
-    }
-
-    private void setupKeypad() {
-
-        int[] numberButtons = {
-                R.id.btn0, R.id.btn1, R.id.btn2,
-                R.id.btn3, R.id.btn4, R.id.btn5,
-                R.id.btn6, R.id.btn7, R.id.btn8,
-                R.id.btn9
-        };
-
-        for (int id : numberButtons) {
-
-            AppCompatButton button = findViewById(id);
-
-            button.setOnClickListener(v -> {
-
-                amount += button.getText().toString();
-
-                updateAmountText();
-            });
+        LinearLayout[] categories = {categoryTransport, categoryFood, categoryEntertainment,
+                categoryGrocery, categoryElectronics, categoryGifts,
+                categoryClothing, categoryBeauty, categoryMedical};
+        for (LinearLayout layout : categories) {
+            layout.setBackground(null);
         }
-
-        findViewById(R.id.btnToday).setOnClickListener(v ->
-                showDatePicker());
-
-        findViewById(R.id.btnDot).setOnClickListener(v -> {
-
-            if (!amount.contains(".")) {
-
-                if (amount.isEmpty()) {
-                    amount = "0.";
-                } else {
-                    amount += ".";
-                }
-
-                updateAmountText();
-            }
-        });
-
-        findViewById(R.id.btnBackspace).setOnClickListener(v -> {
-
-            if (!amount.isEmpty()) {
-
-                amount = amount.substring(
-                        0,
-                        amount.length() - 1
-                );
-
-                updateAmountText();
-            }
-        });
-
-        findViewById(R.id.btnPlus).setOnClickListener(v ->
-                saveExpense());
-
-        findViewById(R.id.btnCheck).setOnClickListener(v ->
-                goToDashboard());
     }
 
     private void showDatePicker() {
-
         Calendar calendar = Calendar.getInstance();
-
-        DatePickerDialog datePickerDialog =
-                new DatePickerDialog(
-                        this,
-
-                        (view, year, month, dayOfMonth) -> {
-
-                            Calendar selectedCalendar =
-                                    Calendar.getInstance();
-
-                            selectedCalendar.set(
-                                    year,
-                                    month,
-                                    dayOfMonth
-                            );
-
-                            selectedDate =
-                                    selectedCalendar.getTimeInMillis();
-
-                            Toast.makeText(
-                                    this,
-                                    "Date selected: "
-                                            + (month + 1)
-                                            + "/"
-                                            + dayOfMonth
-                                            + "/"
-                                            + year,
-                                    Toast.LENGTH_SHORT
-                            ).show();
-                        },
-
-                        calendar.get(Calendar.YEAR),
-                        calendar.get(Calendar.MONTH),
-                        calendar.get(Calendar.DAY_OF_MONTH)
-                );
-
+        DatePickerDialog datePickerDialog = new DatePickerDialog(this,
+                (view, year, month, dayOfMonth) -> {
+                    Calendar selectedCalendar = Calendar.getInstance();
+                    selectedCalendar.set(year, month, dayOfMonth);
+                    selectedDate = selectedCalendar.getTimeInMillis();
+                    updateDateText(selectedDate);
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+        );
         datePickerDialog.show();
     }
 
-    private void updateAmountText() {
+    private void updateDateText(long timestamp) {
+        SimpleDateFormat sdf = new SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault());
+        btnToday.setText(sdf.format(timestamp));
+    }
 
-        if (amount.isEmpty()) {
+    private boolean validateInputs() {
+        String amountInput = amountText.getText().toString().trim();
 
-            amountText.setText("₱ 0");
-
-        } else {
-
-            amountText.setText("₱ " + amount);
+        // Check if amount is entered
+        if (amountInput.isEmpty()) {
+            Toast.makeText(this, "Please enter an amount", Toast.LENGTH_SHORT).show();
+            return false;
         }
+
+        // Check if amount is valid number > 0
+        try {
+            double val = Double.parseDouble(amountInput);
+            if (val <= 0) {
+                Toast.makeText(this, "Amount must be greater than 0", Toast.LENGTH_SHORT).show();
+                return false;
+            }
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "Invalid amount", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        // Check if category is selected
+        if (selectedCategory.isEmpty()) {
+            Toast.makeText(this, "Please select a category", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        return true;
     }
 
     private void saveExpense() {
+        String amountInput = amountText.getText().toString().trim();
+        double finalAmount = Double.parseDouble(amountInput);
 
-        if (selectedCategory.isEmpty()) {
-
-            Toast.makeText(
-                    this,
-                    "Please select a category",
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            return;
-        }
-
-        if (selectedDate == 0) {
-
-            Toast.makeText(
-                    this,
-                    "Please select a date first",
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            return;
-        }
-
-        if (amount.isEmpty()
-                || amount.equals(".")
-                || amount.equals("0.")) {
-
-            Toast.makeText(
-                    this,
-                    "Enter amount first",
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            return;
-        }
-
-        HashMap<String, Object> transaction =
-                new HashMap<>();
-
+        HashMap<String, Object> transaction = new HashMap<>();
         transaction.put("type", "Expense");
         transaction.put("category", selectedCategory);
-        transaction.put("amount",
-                Double.parseDouble(amount));
-
-        transaction.put(
-                "userId",
-                mAuth.getCurrentUser().getUid()
-        );
-
+        transaction.put("amount", finalAmount);
+        transaction.put("userId", mAuth.getCurrentUser().getUid());
         transaction.put("timestamp", selectedDate);
-
         transaction.put("sessionId", sessionId);
 
-        db.collection("transactions")
-                .add(transaction)
-
+        db.collection("transactions").add(transaction)
                 .addOnSuccessListener(documentReference -> {
-
-                    Toast.makeText(
-                            this,
-                            "Expense added",
-                            Toast.LENGTH_SHORT
-                    ).show();
-
-                    amount = "";
-
-                    updateAmountText();
+                    Toast.makeText(this, "Expense added successfully", Toast.LENGTH_SHORT).show();
+                    goToDashboard();
                 })
-
-                .addOnFailureListener(e -> {
-
-                    Toast.makeText(
-                            this,
-                            "Error: " + e.getMessage(),
-                            Toast.LENGTH_LONG
-                    ).show();
-                });
+                .addOnFailureListener(e -> Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 
     private void goToDashboard() {
-
-        startActivity(new Intent(
-                ExpenseActivity.this,
-                DashboardActivity.class
-        ));
-
-        overridePendingTransition(
-                R.anim.slide_in_left,
-                R.anim.slide_out_right
-        );
-
+        startActivity(new Intent(ExpenseActivity.this, DashboardActivity.class));
+        overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
         finish();
     }
 }

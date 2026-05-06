@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Style for the Category Layout (the container) -->
+    <style name="CategoryItemStyle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_columnWeight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <!-- Adding this allows the blue selection highlight to show when clicked -->
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+
+    <!-- Style for the Icons -->
+    <style name="CategoryIconStyle">
+        <item name="android:layout_width">32dp</item>
+        <item name="android:layout_height">32dp</item>
+        <!-- Fixed: changed app:tint to android:tint -->
+        <item name="android:tint">#FFFFFF</item>
+    </style>
+
+    <!-- Style for the Category Labels -->
+    <style name="CategoryTextStyle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+</resources>

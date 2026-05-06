@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -29,6 +30,7 @@ public class LoginActivity extends AppCompatActivity {
     Button btnLogin;
     AppCompatButton btnGoogleLogin;
     TextView goToRegister, forgotPassword;
+    ImageButton backButton;
     FirebaseAuth mAuth;
     GoogleSignInClient googleSignInClient;
 
@@ -44,6 +46,7 @@ public class LoginActivity extends AppCompatActivity {
         btnLogin = findViewById(R.id.btnLogin);
         btnGoogleLogin = findViewById(R.id.btnGoogleLogin);
         goToRegister = findViewById(R.id.goToRegister);
+        backButton = findViewById(R.id.backButton);
         forgotPassword = findViewById(R.id.forgotPassword);
 
         mAuth = FirebaseAuth.getInstance();
@@ -80,6 +83,23 @@ public class LoginActivity extends AppCompatActivity {
 
         goToRegister.setOnClickListener(v -> {
             startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
+            finish();
+        });
+
+        backButton.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    LoginActivity.this,
+                    RegisterActivity.class
+            );
+
+            startActivity(intent);
+
+            overridePendingTransition(
+                    R.anim.slide_in_left,
+                    R.anim.slide_out_right
+            );
+
             finish();
         });
 

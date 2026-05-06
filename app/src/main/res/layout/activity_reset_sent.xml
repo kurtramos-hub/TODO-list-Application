@@ -1,32 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center"
     android:padding="24dp"
     android:background="#000000">
 
+    <!-- 1. Top Spacer: This will share space with the middle spacer to keep content centered -->
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- CENTERED CONTENT START -->
     <TextView
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center"
         android:text="Reset Password"
-        android:textColor="#2196F3"
-        android:textSize="32sp"
+        android:textColor="#1293E6"
+        android:textSize="34sp"
         android:textStyle="bold" />
 
     <TextView
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
         android:text="We have sent an email with instructions to reset your password."
         android:textColor="#FFFFFF"
         android:textAlignment="center"
-        android:layout_marginTop="24dp" />
+        android:textSize="16sp" />
 
     <Button
         android:id="@+id/btnBackToLogin"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="58dp"
         android:text="Back to Login"
-        android:layout_marginTop="32dp" />
+        android:layout_marginTop="40dp"
+        android:textStyle="bold"
+        android:textColor="#000000"
+        android:backgroundTint="#168FDB"
+        android:textAllCaps="false"
+        android:textSize="16sp"
+        app:cornerRadius="14dp" />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:id="@+id/bottomTextBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:layout_marginBottom="25dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="By using the app, you agree to the"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Terms and Privacy Policy"
+            android:textColor="#1293E6"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginTop="4dp" />
+
+    </LinearLayout>
 
 </LinearLayout>

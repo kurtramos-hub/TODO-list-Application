@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="#000000">
 
-    <!-- HEADER -->
+    <!-- HEADER (Keep exactly as is) -->
     <LinearLayout
         android:id="@+id/headerBox"
         android:layout_width="match_parent"
@@ -52,7 +52,6 @@
                     android:textColor="#FFFFFF"
                     android:textSize="24sp"
                     android:textStyle="bold" />
-
             </LinearLayout>
 
             <LinearLayout
@@ -77,11 +76,8 @@
                     android:textColor="#FFFFFF"
                     android:textSize="24sp"
                     android:textStyle="bold" />
-
             </LinearLayout>
-
         </LinearLayout>
-
     </LinearLayout>
 
     <!-- CONTENT -->
@@ -109,15 +105,15 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <TextView
+            <!-- CHANGED: btnFilter to ic_filter -->
+            <ImageView
                 android:id="@+id/btnFilter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="15dp"
+                android:layout_height="10dp"
                 android:layout_alignParentEnd="true"
-                android:rotation="90"
-                android:text="≡"
-                android:textColor="#FFFFFF"
-                android:textSize="24sp" />
+                android:layout_centerVertical="true"
+                android:src="@drawable/ic_filter"
+                app:tint="#FFFFFF" />
 
         </RelativeLayout>
 
@@ -130,10 +126,9 @@
             android:background="#000000"
             android:clipToPadding="false"
             android:paddingBottom="90dp" />
-
     </LinearLayout>
 
-    <!-- FLOATING BUTTON -->
+    <!-- FLOATING BUTTON (Keep as is) -->
     <TextView
         android:id="@+id/btnAdd"
         android:layout_width="62dp"
@@ -157,9 +152,7 @@
         android:layout_alignParentBottom="true"
         android:background="#111111"
         android:gravity="center"
-        android:orientation="horizontal"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp">
+        android:orientation="horizontal">
 
         <!-- HOME -->
         <LinearLayout
@@ -170,15 +163,14 @@
             android:gravity="center"
             android:orientation="vertical">
 
-            <TextView
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+            <!-- CHANGED: Text icon to ic_home -->
+            <ImageView
+                android:layout_width="45dp"
+                android:layout_height="45dp"
                 android:background="@drawable/nav_circle_blue"
-                android:gravity="center"
-                android:text="⌂"
-                android:textColor="#FFFFFF"
-                android:textSize="28sp"
-                android:textStyle="bold" />
+                android:padding="10dp"
+                android:src="@drawable/ic_home"
+                app:tint="#FFFFFF" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -188,7 +180,6 @@
                 android:textColor="#FFFFFF"
                 android:textSize="11sp"
                 android:textStyle="bold" />
-
         </LinearLayout>
 
         <!-- CHART -->
@@ -200,14 +191,13 @@
             android:gravity="center"
             android:orientation="vertical">
 
-            <TextView
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:gravity="center"
-                android:text="▥"
-                android:textColor="#FFFFFF"
-                android:textSize="28sp" />
-
+            <!-- CHANGED: Text icon to ic_charts -->
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="8dp"
+                android:src="@drawable/ic_charts"
+                app:tint="#FFFFFF" />
         </LinearLayout>
 
         <!-- PROFILE -->
@@ -219,14 +209,13 @@
             android:gravity="center"
             android:orientation="vertical">
 
-            <TextView
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:gravity="center"
-                android:text="♙"
-                android:textColor="#FFFFFF"
-                android:textSize="28sp" />
-
+            <!-- CHANGED: Text icon to ic_profile -->
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="8dp"
+                android:src="@drawable/ic_profile"
+                app:tint="#FFFFFF" />
         </LinearLayout>
 
     </LinearLayout>

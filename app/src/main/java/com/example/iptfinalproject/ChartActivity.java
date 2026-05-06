@@ -2,11 +2,16 @@ package com.example.iptfinalproject;
 
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.github.mikephil.charting.charts.PieChart;
 import com.github.mikephil.charting.data.PieData;
@@ -14,25 +19,30 @@ import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class ChartActivity extends AppCompatActivity {
 
     PieChart expenseChart, incomeChart;
-    TextView expenseLegend, incomeLegend;
+    LinearLayout expenseLegendContainer, incomeLegendContainer;
     LinearLayout navHome, navChart, navProfile;
 
     FirebaseAuth mAuth;
     FirebaseFirestore db;
 
+    // Modern Blue Gradient Palette
     int[] chartColors = {
-            Color.rgb(0, 72, 220),
-            Color.rgb(0, 120, 220),
-            Color.rgb(20, 155, 220),
-            Color.rgb(40, 185, 220),
-            Color.rgb(70, 210, 225)
+            Color.parseColor("#0048DC"),
+            Color.parseColor("#0078DC"),
+            Color.parseColor("#149BDC"),
+            Color.parseColor("#28B9DC"),
+            Color.parseColor("#46D2E1")
     };
 
     @Override
@@ -45,8 +55,8 @@ public class ChartActivity extends AppCompatActivity {
 
         expenseChart = findViewById(R.id.expenseChart);
         incomeChart = findViewById(R.id.incomeChart);
-        expenseLegend = findViewById(R.id.expenseLegend);
-        incomeLegend = findViewById(R.id.incomeLegend);
+        expenseLegendContainer = findViewById(R.id.expenseLegendContainer);
+        incomeLegendContainer = findViewById(R.id.incomeLegendContainer);
 
         navHome = findViewById(R.id.navHome);
         navChart = findViewById(R.id.navChart);
@@ -83,7 +93,7 @@ public class ChartActivity extends AppCompatActivity {
                     HashMap<String, Double> expenseMap = new HashMap<>();
                     HashMap<String, Double> incomeMap = new HashMap<>();
 
-                    for (var doc : queryDocumentSnapshots) {
+                    for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
                         String type = doc.getString("type");
                         String category = doc.getString("category");
                         Double amount = doc.getDouble("amount");
@@ -92,69 +102,127 @@ public class ChartActivity extends AppCompatActivity {
                             continue;
                         }
 
-                        if (type.equals("Expense")) {
+                        if (type.equalsIgnoreCase("Expense")) {
                             expenseMap.put(category, expenseMap.getOrDefault(category, 0.0) + amount);
-                        } else if (type.equals("Income")) {
+                        } else if (type.equalsIgnoreCase("Income")) {
                             incomeMap.put(category, incomeMap.getOrDefault(category, 0.0) + amount);
                         }
                     }
 
-                    setupPieChart(expenseChart, expenseMap, expenseLegend);
-                    setupPieChart(incomeChart, incomeMap, incomeLegend);
+                    setupPieChart(expenseChart, expenseMap, expenseLegendContainer);
+                    setupPieChart(incomeChart, incomeMap, incomeLegendContainer);
                 });
     }
 
-    private void setupPieChart(PieChart chart, HashMap<String, Double> dataMap, TextView legendText) {
+    private void setupPieChart(PieChart chart, HashMap<String, Double> dataMap, LinearLayout legendContainer) {
+        legendContainer.removeAllViews();
+
+        if (dataMap.isEmpty()) {
+            chart.clear();
+            TextView noData = new TextView(this);
+            noData.setText("No data recorded");
+            noData.setTextColor(Color.GRAY);
+            noData.setGravity(Gravity.CENTER);
+            legendContainer.addView(noData);
+            return;
+        }
+
+        // 1. Sort entries by value descending
+        List<Map.Entry<String, Double>> list = new ArrayList<>(dataMap.entrySet());
+        Collections.sort(list, (a, b) -> b.getValue().compareTo(a.getValue()));
+
+        // 2. Process top 4 and "Other"
         ArrayList<PieEntry> entries = new ArrayList<>();
-
         double total = 0;
-        for (double value : dataMap.values()) {
-            total += value;
-        }
+        for (Double val : dataMap.values()) total += val;
 
-        StringBuilder legend = new StringBuilder();
+        double otherSum = 0;
+        int count = 0;
+        List<ChartEntry> processedEntries = new ArrayList<>();
 
-        if (dataMap.isEmpty() || total == 0) {
-            entries.add(new PieEntry(1, "No Data"));
-            legend.append("No data yet");
-
-        } else {
-            int index = 0;
-
-            for (String category : dataMap.keySet()) {
-                double amount = dataMap.get(category);
-                float percent = (float) ((amount / total) * 100);
-
-                entries.add(new PieEntry((float) amount, category));
-
-                legend.append("●  ")
-                        .append(category)
-                        .append("        ")
-                        .append(String.format("%.0f", percent))
-                        .append("%\n\n");
-
-                index++;
+        for (Map.Entry<String, Double> entry : list) {
+            if (count < 4) {
+                processedEntries.add(new ChartEntry(entry.getKey(), entry.getValue()));
+                entries.add(new PieEntry(entry.getValue().floatValue(), entry.getKey()));
+            } else {
+                otherSum += entry.getValue();
             }
+            count++;
         }
 
+        if (otherSum > 0) {
+            processedEntries.add(new ChartEntry("Other", otherSum));
+            entries.add(new PieEntry((float) otherSum, "Other"));
+        }
+
+        // 3. Configure Chart
         PieDataSet dataSet = new PieDataSet(entries, "");
         dataSet.setColors(chartColors);
         dataSet.setDrawValues(false);
+        dataSet.setSliceSpace(2f);
 
         PieData pieData = new PieData(dataSet);
-
         chart.setData(pieData);
         chart.setDrawHoleEnabled(true);
-        chart.setHoleRadius(55f);
-        chart.setTransparentCircleRadius(60f);
-        chart.setHoleColor(Color.BLACK);
+        chart.setHoleRadius(75f); // Thinner donut
+        chart.setHoleColor(Color.TRANSPARENT);
+        chart.setTransparentCircleRadius(0f);
         chart.setDrawEntryLabels(false);
         chart.getDescription().setEnabled(false);
         chart.getLegend().setEnabled(false);
-        chart.setRotationEnabled(false);
-        chart.setUsePercentValues(false);
+        chart.setRotationEnabled(true);
+        chart.setHighlightPerTapEnabled(true);
+        chart.animateY(1000);
         chart.invalidate();
 
-        legendText.setText(legend.toString());
+        // 4. Build Custom Legend
+        for (int i = 0; i < processedEntries.size(); i++) {
+            ChartEntry entry = processedEntries.get(i);
+            int color = chartColors[i % chartColors.length];
+            addLegendRow(legendContainer, entry.name, entry.amount, total, color);
+        }
+    }
+
+    private void addLegendRow(LinearLayout container, String name, double amount, double total, int color) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, 8, 0, 8);
+
+        // Colored Circle
+        ImageView circle = new ImageView(this);
+        circle.setImageResource(R.drawable.legend_circle);
+        circle.setColorFilter(color);
+        LinearLayout.LayoutParams circleParams = new LinearLayout.LayoutParams(24, 24);
+        circleParams.setMargins(0, 0, 16, 0);
+        row.addView(circle, circleParams);
+
+        // Category Name
+        TextView nameText = new TextView(this);
+        nameText.setText(name);
+        nameText.setTextColor(Color.WHITE);
+        nameText.setTextSize(14);
+        nameText.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(nameText);
+
+        // Percentage
+        int percent = (int) Math.round((amount / total) * 100);
+        TextView percentText = new TextView(this);
+        percentText.setText(percent + "%");
+        percentText.setTextColor(Color.WHITE);
+        percentText.setTextSize(14);
+        percentText.setTypeface(null, Typeface.BOLD);
+        row.addView(percentText);
+
+        container.addView(row);
+    }
+
+    private static class ChartEntry {
+        String name;
+        double amount;
+        ChartEntry(String name, double amount) {
+            this.name = name;
+            this.amount = amount;
+        }
     }
 }

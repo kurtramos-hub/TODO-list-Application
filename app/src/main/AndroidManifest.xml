@@ -21,6 +21,9 @@
         <activity android:name=".ProfileActivity" />
         <activity android:name=".ExpenseActivity" />
         <activity android:name=".IncomeActivity"/>
+        <activity android:name=".HelpActivity" />
+        <activity android:name=".TermsActivity" />
+        <activity android:name=".PrivacyActivity" />
 
         <!-- Main Activity -->
         <activity android:name=".DashboardActivity"

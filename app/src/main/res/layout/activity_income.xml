@@ -1,152 +1,230 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#000000"
-    android:paddingTop="45dp">
-
-    <TextView
-        android:id="@+id/backButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="32dp"
-        android:text="←"
-        android:textColor="#FFFFFF"
-        android:textSize="40sp" />
-
-    <TextView
-        android:id="@+id/titleIncome"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerHorizontal="true"
-        android:text="Income"
-        android:textColor="#FFFFFF"
-        android:textSize="34sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/switchIcon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentEnd="true"
-        android:layout_marginEnd="38dp"
-        android:text="↔"
-        android:textColor="#FFFFFF"
-        android:textSize="34sp"
-        android:textStyle="bold" />
-
-    <GridLayout
-        android:id="@+id/incomeGrid"
-        android:layout_width="match_parent"
-        android:layout_height="300dp"
-        android:layout_below="@id/titleIncome"
-        android:layout_marginTop="20dp"
-        android:columnCount="3"
-        android:paddingStart="42dp"
-        android:paddingEnd="42dp"
-        android:rowCount="2">
-
-        <TextView
-            android:id="@+id/categoryAllowance"
-            android:layout_width="94dp"
-            android:layout_height="98dp"
-            android:gravity="center"
-            android:text="▣&#10;Allowance"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/categorySalary"
-            android:layout_width="94dp"
-            android:layout_height="98dp"
-            android:gravity="center"
-            android:text="▣&#10;Salary"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/categoryInvestment"
-            android:layout_width="94dp"
-            android:layout_height="98dp"
-            android:gravity="center"
-            android:text="▣&#10;Investment"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/categoryBonus"
-            android:layout_width="94dp"
-            android:layout_height="98dp"
-            android:gravity="center"
-            android:text="▣&#10;Bonus"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/categoryPartTime"
-            android:layout_width="94dp"
-            android:layout_height="98dp"
-            android:gravity="center"
-            android:text="▣&#10;Part-time"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp" />
-
-    </GridLayout>
+    android:fillViewport="true">
 
     <LinearLayout
-        android:id="@+id/calculatorBox"
         android:layout_width="match_parent"
-        android:layout_height="315dp"
-        android:layout_alignParentBottom="true"
-        android:layout_marginBottom="22dp"
-        android:background="@drawable/blue_top_round"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingTop="15dp"
-        android:paddingBottom="18dp">
+        android:padding="35dp">
+
+        <!-- Header -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="25dp"
+            android:layout_marginBottom="32dp">
+
+            <ImageButton
+                android:id="@+id/backButton"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Back"
+                android:scaleType="centerInside"
+                android:layout_marginTop="5dp"
+                android:src="@drawable/ic_back"
+                app:tint="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/titleExpense"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="20dp"
+                android:layout_toEndOf="@id/backButton"
+                android:text="Add Transaction"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+        </RelativeLayout>
+
+        <!-- Input Section: Type -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Type"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="24dp"
+            android:background="@drawable/rounded_edittext"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:text="Income"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
+
+            <ImageView
+                android:id="@+id/switchIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:src="@drawable/ic_change"
+                app:tint="#FFFFFF" />
+        </RelativeLayout>
+
+        <!-- Input Section: Date -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Date"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/btnToday"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="24dp"
+            android:background="@drawable/rounded_edittext"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:text="Date"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
+
+        <!-- Input Section: Amount -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Amount (₱)"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <EditText
             android:id="@+id/amountText"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:background="#000000"
-            android:gravity="center_vertical|end"
-            android:paddingEnd="24dp"
-            android:text="₱ 0"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="32dp"
+            android:background="@drawable/rounded_edittext"
+            android:gravity="center_vertical"
+            android:hint="0.00"
+            android:inputType="numberDecimal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#888888"
+            android:textSize="16sp" />
+
+        <!-- Category Section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Category"
             android:textColor="#FFFFFF"
             android:textSize="20sp"
             android:textStyle="bold" />
 
         <GridLayout
+            android:id="@+id/incomeGrid"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="20dp"
             android:columnCount="3"
-            android:rowCount="5">
+            android:useDefaultMargins="true">
 
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnToday" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="Today" android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="16sp" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnPlus" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="+" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnDot" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="." android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
+            <!-- Allowance -->
+            <LinearLayout
+                android:id="@+id/categoryAllowance"
+                style="@style/CategoryItemStyle">
+                <ImageView
+                    style="@style/CategoryIconStyle"
+                    android:src="@drawable/ic_allowance" />
+                <TextView
+                    style="@style/CategoryTextStyle"
+                    android:text="Allowance" />
+            </LinearLayout>
 
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btn1" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="1" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btn2" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="2" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btn3" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="3" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
+            <!-- Salary -->
+            <LinearLayout
+                android:id="@+id/categorySalary"
+                style="@style/CategoryItemStyle">
+                <ImageView
+                    style="@style/CategoryIconStyle"
+                    android:src="@drawable/ic_salary" />
+                <TextView
+                    style="@style/CategoryTextStyle"
+                    android:text="Salary" />
+            </LinearLayout>
 
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btn4" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="4" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btn5" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="5" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btn6" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="6" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
+            <!-- Investment -->
+            <LinearLayout
+                android:id="@+id/categoryInvestment"
+                style="@style/CategoryItemStyle">
+                <ImageView
+                    style="@style/CategoryIconStyle"
+                    android:src="@drawable/ic_investment" />
+                <TextView
+                    style="@style/CategoryTextStyle"
+                    android:text="Investment" />
+            </LinearLayout>
 
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btn7" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="7" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btn8" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="8" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btn9" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="9" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
+            <!-- Bonus -->
+            <LinearLayout
+                android:id="@+id/categoryBonus"
+                style="@style/CategoryItemStyle">
+                <ImageView
+                    style="@style/CategoryIconStyle"
+                    android:src="@drawable/ic_bonus" />
+                <TextView
+                    style="@style/CategoryTextStyle"
+                    android:text="Bonus" />
+            </LinearLayout>
 
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnBackspace" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="X" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btn0" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="0" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnCheck" android:layout_width="0dp" android:layout_height="34dp" android:layout_columnWeight="1" android:layout_margin="5dp" android:background="@drawable/key_button" android:text="✓" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
+            <!-- Part-Time -->
+            <LinearLayout
+                android:id="@+id/categoryPartTime"
+                style="@style/CategoryItemStyle">
+                <ImageView
+                    style="@style/CategoryIconStyle"
+                    android:src="@drawable/ic_parttime" />
+                <TextView
+                    style="@style/CategoryTextStyle"
+                    android:text="Part-time" />
+            </LinearLayout>
 
         </GridLayout>
 
-    </LinearLayout>
+        <!-- Spacer to push button down -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
-</RelativeLayout>
+        <!-- Save Button (btnCheck) -->
+        <Button
+            android:id="@+id/btnCheck"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="32dp"
+            android:layout_marginBottom="16dp"
+            android:backgroundTint="#168FDB"
+            android:text="Save"
+            android:textAllCaps="false"
+            android:textColor="#000000"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:cornerRadius="14dp" />
+
+    </LinearLayout>
+</ScrollView>

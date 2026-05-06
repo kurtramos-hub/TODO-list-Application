@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -29,7 +30,9 @@ public class RegisterActivity extends AppCompatActivity {
     Button btnRegister;
     AppCompatButton btnGoogleLogin;
 
-    TextView goToLogin, backButton;
+    TextView goToLogin;
+
+    ImageButton backButton;
 
     FirebaseAuth mAuth;
     GoogleSignInClient googleSignInClient;
