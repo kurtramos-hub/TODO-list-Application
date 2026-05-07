@@ -12,6 +12,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.RequestOptions;
+
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
@@ -36,7 +39,10 @@ public class ProfileActivity extends AppCompatActivity {
             new ActivityResultContracts.GetContent(),
             uri -> {
                 if (uri != null) {
-                    profileImage.setImageURI(uri);
+                    Glide.with(this)
+                            .load(uri)
+                            .apply(RequestOptions.circleCropTransform())
+                            .into(profileImage);
                     updateProfilePicture(uri);
                 }
             });
@@ -127,8 +133,11 @@ public class ProfileActivity extends AppCompatActivity {
 
             // Set profile image if available
             if (user.getPhotoUrl() != null) {
-                // In a real app, use Glide or Picasso to load URLs
-                // profileImage.setImageURI(user.getPhotoUrl()); 
+                Glide.with(this)
+                        .load(user.getPhotoUrl())
+                        .apply(RequestOptions.circleCropTransform())
+                        .placeholder(R.drawable.ic_profile)
+                        .into(profileImage);
             }
         }
     }

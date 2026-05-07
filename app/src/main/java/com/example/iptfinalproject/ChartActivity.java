@@ -1,5 +1,6 @@
 package com.example.iptfinalproject;
 
+import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -21,10 +22,13 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class ChartActivity extends AppCompatActivity {
@@ -32,6 +36,10 @@ public class ChartActivity extends AppCompatActivity {
     PieChart expenseChart, incomeChart;
     LinearLayout expenseLegendContainer, incomeLegendContainer;
     LinearLayout navHome, navChart, navProfile;
+    
+    LinearLayout monthFilterContainer;
+    TextView monthText;
+    Calendar selectedCalendar = Calendar.getInstance();
 
     FirebaseAuth mAuth;
     FirebaseFirestore db;
@@ -57,13 +65,61 @@ public class ChartActivity extends AppCompatActivity {
         incomeChart = findViewById(R.id.incomeChart);
         expenseLegendContainer = findViewById(R.id.expenseLegendContainer);
         incomeLegendContainer = findViewById(R.id.incomeLegendContainer);
+        
+        monthFilterContainer = findViewById(R.id.monthFilterContainer);
+        monthText = findViewById(R.id.monthText);
 
         navHome = findViewById(R.id.navHome);
         navChart = findViewById(R.id.navChart);
         navProfile = findViewById(R.id.navProfile);
 
         setupNavigation();
+        updateMonthText();
+        monthFilterContainer.setOnClickListener(v -> showMonthYearPicker());
         loadChartData();
+    }
+
+    private void updateMonthText() {
+        SimpleDateFormat sdf = new SimpleDateFormat("MMMM yyyy", Locale.getDefault());
+        monthText.setText(sdf.format(selectedCalendar.getTime()));
+    }
+
+    private void showMonthYearPicker() {
+        android.widget.LinearLayout layout = new android.widget.LinearLayout(this);
+        layout.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        layout.setGravity(android.view.Gravity.CENTER);
+
+        final android.widget.NumberPicker monthPicker = new android.widget.NumberPicker(this);
+        monthPicker.setMinValue(0);
+        monthPicker.setMaxValue(11);
+        String[] months = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+        monthPicker.setDisplayedValues(months);
+        monthPicker.setValue(selectedCalendar.get(Calendar.MONTH));
+
+        final android.widget.NumberPicker yearPicker = new android.widget.NumberPicker(this);
+        int currentYear = Calendar.getInstance().get(Calendar.YEAR);
+        yearPicker.setMinValue(currentYear - 10);
+        yearPicker.setMaxValue(currentYear + 10);
+        yearPicker.setValue(selectedCalendar.get(Calendar.YEAR));
+
+        layout.addView(monthPicker, new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT));
+        layout.addView(yearPicker, new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Select Month and Year")
+                .setView(layout)
+                .setPositiveButton("OK", (dialog, which) -> {
+                    selectedCalendar.set(Calendar.MONTH, monthPicker.getValue());
+                    selectedCalendar.set(Calendar.YEAR, yearPicker.getValue());
+                    updateMonthText();
+                    loadChartData();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void setupNavigation() {
@@ -85,8 +141,25 @@ public class ChartActivity extends AppCompatActivity {
     }
 
     private void loadChartData() {
+        // Calculate start and end of selected month
+        Calendar start = (Calendar) selectedCalendar.clone();
+        start.set(Calendar.DAY_OF_MONTH, 1);
+        start.set(Calendar.HOUR_OF_DAY, 0);
+        start.set(Calendar.MINUTE, 0);
+        start.set(Calendar.SECOND, 0);
+        start.set(Calendar.MILLISECOND, 0);
+
+        Calendar end = (Calendar) selectedCalendar.clone();
+        end.set(Calendar.DAY_OF_MONTH, end.getActualMaximum(Calendar.DAY_OF_MONTH));
+        end.set(Calendar.HOUR_OF_DAY, 23);
+        end.set(Calendar.MINUTE, 59);
+        end.set(Calendar.SECOND, 59);
+        end.set(Calendar.MILLISECOND, 999);
+
         db.collection("transactions")
                 .whereEqualTo("userId", mAuth.getCurrentUser().getUid())
+                .whereGreaterThanOrEqualTo("timestamp", start.getTimeInMillis())
+                .whereLessThanOrEqualTo("timestamp", end.getTimeInMillis())
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
 
