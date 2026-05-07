@@ -141,7 +141,6 @@ public class ChartActivity extends AppCompatActivity {
     }
 
     private void loadChartData() {
-        // Calculate start and end of selected month
         Calendar start = (Calendar) selectedCalendar.clone();
         start.set(Calendar.DAY_OF_MONTH, 1);
         start.set(Calendar.HOUR_OF_DAY, 0);
@@ -156,10 +155,15 @@ public class ChartActivity extends AppCompatActivity {
         end.set(Calendar.SECOND, 59);
         end.set(Calendar.MILLISECOND, 999);
 
+        long startMillis = start.getTimeInMillis();
+        long endMillis = end.getTimeInMillis();
+
+        if (mAuth.getCurrentUser() == null) {
+            return;
+        }
+
         db.collection("transactions")
                 .whereEqualTo("userId", mAuth.getCurrentUser().getUid())
-                .whereGreaterThanOrEqualTo("timestamp", start.getTimeInMillis())
-                .whereLessThanOrEqualTo("timestamp", end.getTimeInMillis())
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
 
@@ -167,13 +171,20 @@ public class ChartActivity extends AppCompatActivity {
                     HashMap<String, Double> incomeMap = new HashMap<>();
 
                     for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+
+                        Long transactionTime = getTransactionMillis(doc);
+
+                        if (transactionTime == null) continue;
+
+                        if (transactionTime < startMillis || transactionTime > endMillis) {
+                            continue;
+                        }
+
                         String type = doc.getString("type");
                         String category = doc.getString("category");
                         Double amount = doc.getDouble("amount");
 
-                        if (type == null || category == null || amount == null) {
-                            continue;
-                        }
+                        if (type == null || category == null || amount == null) continue;
 
                         if (type.equalsIgnoreCase("Expense")) {
                             expenseMap.put(category, expenseMap.getOrDefault(category, 0.0) + amount);
@@ -185,6 +196,24 @@ public class ChartActivity extends AppCompatActivity {
                     setupPieChart(expenseChart, expenseMap, expenseLegendContainer);
                     setupPieChart(incomeChart, incomeMap, incomeLegendContainer);
                 });
+    }
+
+    private Long getTransactionMillis(QueryDocumentSnapshot doc) {
+        Object timestamp = doc.get("timestamp");
+
+        if (timestamp instanceof Long) {
+            return (Long) timestamp;
+        }
+
+        if (timestamp instanceof com.google.firebase.Timestamp) {
+            return ((com.google.firebase.Timestamp) timestamp).toDate().getTime();
+        }
+
+        if (timestamp instanceof java.util.Date) {
+            return ((java.util.Date) timestamp).getTime();
+        }
+
+        return null;
     }
 
     private void setupPieChart(PieChart chart, HashMap<String, Double> dataMap, LinearLayout legendContainer) {
