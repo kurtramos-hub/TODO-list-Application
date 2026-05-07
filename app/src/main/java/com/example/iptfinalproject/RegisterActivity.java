@@ -19,46 +19,43 @@ import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
 import com.google.android.gms.common.api.ApiException;
-
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.GoogleAuthProvider;
 
 public class RegisterActivity extends AppCompatActivity {
 
-    EditText registerEmail, registerPassword, confirmPassword;
-
-    Button btnRegister;
-    AppCompatButton btnGoogleLogin;
-
-    TextView goToLogin;
-
-    ImageButton backButton;
-
-    FirebaseAuth mAuth;
-    GoogleSignInClient googleSignInClient;
-
-    ActivityResultLauncher<Intent> googleLauncher;
+    private EditText registerEmail, registerPassword, confirmPassword;
+    private Button btnRegister;
+    private AppCompatButton btnGoogleLogin;
+    private TextView goToLogin;
+    private ImageButton backButton;
+    private FirebaseAuth mAuth;
+    private GoogleSignInClient googleSignInClient;
+    private ActivityResultLauncher<Intent> googleLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
 
+        initViews();
+        setupGoogleSignIn();
+        setupClickListeners();
+    }
+
+    private void initViews() {
         registerEmail = findViewById(R.id.registerEmail);
         registerPassword = findViewById(R.id.registerPassword);
         confirmPassword = findViewById(R.id.confirmPassword);
-
         btnRegister = findViewById(R.id.btnRegister);
         btnGoogleLogin = findViewById(R.id.btnGoogleLogin);
-
         goToLogin = findViewById(R.id.goToLogin);
         backButton = findViewById(R.id.backButton);
-
         mAuth = FirebaseAuth.getInstance();
+    }
 
-        GoogleSignInOptions gso = new GoogleSignInOptions.Builder(
-                GoogleSignInOptions.DEFAULT_SIGN_IN
-        )
+    private void setupGoogleSignIn() {
+        GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestIdToken(getString(R.string.default_web_client_id))
                 .requestEmail()
                 .build();
@@ -69,145 +66,58 @@ public class RegisterActivity extends AppCompatActivity {
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
                     try {
-
                         GoogleSignInAccount account = GoogleSignIn
                                 .getSignedInAccountFromIntent(result.getData())
                                 .getResult(ApiException.class);
-
-                        firebaseAuthWithGoogle(account.getIdToken());
-
+                        if (account != null) firebaseAuthWithGoogle(account.getIdToken());
                     } catch (ApiException e) {
-
-                        Toast.makeText(
-                                this,
-                                "Google Sign-In failed: " + e.getMessage(),
-                                Toast.LENGTH_LONG
-                        ).show();
+                        Toast.makeText(this, "Google Sign-In failed", Toast.LENGTH_SHORT).show();
                     }
                 }
         );
+    }
 
-        btnRegister.setOnClickListener(v -> {
-
-            String email = registerEmail.getText().toString().trim();
-            String password = registerPassword.getText().toString().trim();
-            String confirmPass = confirmPassword.getText().toString().trim();
-
-            if (TextUtils.isEmpty(email)) {
-                registerEmail.setError("Email is required");
-                return;
-            }
-
-            if (TextUtils.isEmpty(password)) {
-                registerPassword.setError("Password is required");
-                return;
-            }
-
-            if (TextUtils.isEmpty(confirmPass)) {
-                confirmPassword.setError("Confirm your password");
-                return;
-            }
-
-            if (!password.equals(confirmPass)) {
-                confirmPassword.setError("Passwords do not match");
-                return;
-            }
-
-            if (password.length() < 6) {
-                registerPassword.setError("Password must be at least 6 characters");
-                return;
-            }
-
-            mAuth.createUserWithEmailAndPassword(email, password)
-                    .addOnCompleteListener(task -> {
-
-                        if (task.isSuccessful()) {
-
-                            Toast.makeText(
-                                    RegisterActivity.this,
-                                    "Registered Successfully",
-                                    Toast.LENGTH_SHORT
-                            ).show();
-
-                            startActivity(
-                                    new Intent(RegisterActivity.this, LoginActivity.class)
-                            );
-
-                            finish();
-
-                        } else {
-
-                            Toast.makeText(
-                                    RegisterActivity.this,
-                                    "Error: " + task.getException().getMessage(),
-                                    Toast.LENGTH_LONG
-                            ).show();
-                        }
-                    });
-        });
-
-        btnGoogleLogin.setOnClickListener(v -> {
-
-            Intent signInIntent = googleSignInClient.getSignInIntent();
-            googleLauncher.launch(signInIntent);
-
-        });
-
+    private void setupClickListeners() {
+        btnRegister.setOnClickListener(v -> performRegistration());
+        btnGoogleLogin.setOnClickListener(v -> googleLauncher.launch(googleSignInClient.getSignInIntent()));
         goToLogin.setOnClickListener(v -> {
-
-            startActivity(
-                    new Intent(RegisterActivity.this, LoginActivity.class)
-            );
-
+            startActivity(new Intent(this, LoginActivity.class));
             finish();
         });
-
         backButton.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    RegisterActivity.this,
-                    LoginActivity.class
-            );
-
-            startActivity(intent);
-
-            overridePendingTransition(
-                    R.anim.slide_in_left,
-                    R.anim.slide_out_right
-            );
-
+            startActivity(new Intent(this, LandingActivity.class));
             finish();
         });
     }
 
-    private void firebaseAuthWithGoogle(String idToken) {
+    private void performRegistration() {
+        String email = registerEmail.getText().toString().trim();
+        String password = registerPassword.getText().toString().trim();
+        String confirmPass = confirmPassword.getText().toString().trim();
 
-        mAuth.signInWithCredential(
-                        GoogleAuthProvider.getCredential(idToken, null)
-                )
+        if (TextUtils.isEmpty(email)) { registerEmail.setError("Required"); return; }
+        if (TextUtils.isEmpty(password)) { registerPassword.setError("Required"); return; }
+        if (!password.equals(confirmPass)) { confirmPassword.setError("Passwords do not match"); return; }
+        if (password.length() < 6) { registerPassword.setError("Min 6 characters"); return; }
+
+        mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(task -> {
-
                     if (task.isSuccessful()) {
-
-                        Toast.makeText(
-                                this,
-                                "Google Login Successful",
-                                Toast.LENGTH_SHORT
-                        ).show();
-
-                        startActivity(
-                                new Intent(this, DashboardActivity.class)
-                        );
-
+                        Toast.makeText(this, "Registration Successful", Toast.LENGTH_SHORT).show();
+                        startActivity(new Intent(this, LoginActivity.class));
                         finish();
-
                     } else {
+                        Toast.makeText(this, "Error: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
 
-                        Toast.makeText(
-                                this,
-                                "Firebase Google Auth failed",
-                                Toast.LENGTH_LONG
-                        ).show();
+    private void firebaseAuthWithGoogle(String idToken) {
+        mAuth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null))
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        startActivity(new Intent(this, DashboardActivity.class));
+                        finish();
                     }
                 });
     }

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@color/cute_background"
     android:orientation="vertical"
     android:padding="24dp">
 
@@ -23,7 +23,7 @@
             android:focusable="true"
             android:padding="4dp"
             android:src="@drawable/ic_back"
-            app:tint="#FFFFFF" />
+            app:tint="@color/accent_green" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -32,7 +32,7 @@
             android:layout_marginStart="16dp"
             android:layout_toEndOf="@id/btnBack"
             android:text="Privacy Policy"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/cute_text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
     </RelativeLayout>
@@ -45,7 +45,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/profile_section_bg"
+            android:background="@drawable/rounded_edittext"
             android:orientation="vertical"
             android:padding="20dp">
 
@@ -53,7 +53,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Your privacy is important to us"
-                android:textColor="#086ED6"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -63,21 +63,22 @@
                 android:layout_marginTop="12dp"
                 android:lineSpacingExtra="4dp"
                 android:text="We are committed to protecting your personal data and your right to privacy."
-                android:textColor="#BBBBBB"
-                android:textSize="15sp" />
+                android:textColor="@color/cute_text_primary"
+                android:textSize="15sp"
+                android:alpha="0.8" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="24dp"
-                android:background="#11FFFFFF" />
+                android:background="@color/pink_light" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="1. Data Collection"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -87,15 +88,16 @@
                 android:layout_marginTop="8dp"
                 android:lineSpacingExtra="4dp"
                 android:text="We collect transaction details and account information to provide you with financial insights and a personalized experience."
-                android:textColor="#BBBBBB"
-                android:textSize="14sp" />
+                android:textColor="@color/cute_text_primary"
+                android:textSize="14sp"
+                android:alpha="0.8" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:text="2. Data Security"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -105,15 +107,16 @@
                 android:layout_marginTop="8dp"
                 android:lineSpacingExtra="4dp"
                 android:text="Your data is stored securely using Firebase Authentication and Firestore. We use industry-standard protocols to protect your information."
-                android:textColor="#BBBBBB"
-                android:textSize="14sp" />
+                android:textColor="@color/cute_text_primary"
+                android:textSize="14sp"
+                android:alpha="0.8" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:text="3. Data Sharing"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -123,15 +126,16 @@
                 android:layout_marginTop="8dp"
                 android:lineSpacingExtra="4dp"
                 android:text="We do not sell or share your personal data with third parties for marketing purposes."
-                android:textColor="#BBBBBB"
-                android:textSize="14sp" />
+                android:textColor="@color/cute_text_primary"
+                android:textSize="14sp"
+                android:alpha="0.8" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:text="4. Permissions"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -141,8 +145,9 @@
                 android:layout_marginTop="8dp"
                 android:lineSpacingExtra="4dp"
                 android:text="The app may request access to your storage or camera for profile picture uploads. These are optional."
-                android:textColor="#BBBBBB"
-                android:textSize="14sp" />
+                android:textColor="@color/cute_text_primary"
+                android:textSize="14sp"
+                android:alpha="0.8" />
 
         </LinearLayout>
     </ScrollView>

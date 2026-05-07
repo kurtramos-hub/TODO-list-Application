@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000">
+    android:background="@color/cute_background">
 
     <!-- HEADER -->
     <LinearLayout
         android:id="@+id/topHeader"
         android:layout_width="match_parent"
         android:layout_height="100dp"
-        android:background="#086ED6"
+        android:background="@color/cute_header"
         android:gravity="center"
         android:orientation="horizontal">
 
@@ -30,7 +30,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="May 2026"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/white"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -39,7 +39,7 @@
                 android:layout_height="15dp"
                 android:layout_marginStart="8dp"
                 android:src="@drawable/ic_down"
-                app:tint="#FFFFFF" />
+                app:tint="@color/white" />
         </LinearLayout>
     </LinearLayout>
 
@@ -68,7 +68,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:text="Expenses"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -98,7 +98,7 @@
             android:layout_height="1dp"
             android:layout_marginTop="10dp"
             android:layout_marginBottom="10dp"
-            android:background="#11FFFFFF" />
+            android:background="@color/pink_light" />
 
         <!-- INCOME SECTION -->
         <LinearLayout
@@ -113,7 +113,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:text="Income"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -145,7 +145,7 @@
         android:layout_width="match_parent"
         android:layout_height="74dp"
         android:layout_alignParentBottom="true"
-        android:background="#111111"
+        android:background="@color/cute_nav_bg"
         android:gravity="center"
         android:orientation="horizontal">
 
@@ -163,7 +163,7 @@
                 android:layout_height="45dp"
                 android:padding="10dp"
                 android:src="@drawable/ic_home"
-                app:tint="#FFFFFF" />
+                app:tint="@color/cute_text_primary" />
         </LinearLayout>
 
         <LinearLayout
@@ -176,16 +176,16 @@
             <ImageView
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="@drawable/nav_circle_blue"
+                android:background="@drawable/nav_circle"
                 android:padding="10dp"
                 android:src="@drawable/ic_charts"
-                app:tint="#FFFFFF" />
+                app:tint="@color/white" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Charts"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -202,7 +202,7 @@
                 android:layout_height="40dp"
                 android:padding="10dp"
                 android:src="@drawable/ic_profile"
-                app:tint="#FFFFFF" />
+                app:tint="@color/cute_text_primary" />
         </LinearLayout>
     </LinearLayout>
 

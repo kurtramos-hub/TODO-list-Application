@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@color/cute_background"
     android:orientation="vertical"
     android:padding="24dp">
 
@@ -23,7 +23,7 @@
             android:focusable="true"
             android:padding="4dp"
             android:src="@drawable/ic_back"
-            app:tint="#FFFFFF" />
+            app:tint="@color/accent_green" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -32,7 +32,7 @@
             android:layout_marginStart="16dp"
             android:layout_toEndOf="@id/btnBack"
             android:text="Terms and Conditions"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/cute_text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
     </RelativeLayout>
@@ -45,15 +45,15 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/profile_section_bg"
+            android:background="@drawable/rounded_edittext"
             android:orientation="vertical"
             android:padding="20dp">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Welcome to Spendo"
-                android:textColor="#086ED6"
+                android:text="Welcome to Spendy"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -63,21 +63,22 @@
                 android:layout_marginTop="12dp"
                 android:lineSpacingExtra="4dp"
                 android:text="By using our app, you agree to comply with and be bound by the following terms and conditions of use."
-                android:textColor="#BBBBBB"
-                android:textSize="15sp" />
+                android:textColor="@color/cute_text_primary"
+                android:textSize="15sp"
+                android:alpha="0.8" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="24dp"
-                android:background="#11FFFFFF" />
+                android:background="@color/pink_light" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="1. Use of Service"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -87,15 +88,16 @@
                 android:layout_marginTop="8dp"
                 android:lineSpacingExtra="4dp"
                 android:text="You must use the app according to local laws and regulations. Any unauthorized use is prohibited."
-                android:textColor="#BBBBBB"
-                android:textSize="14sp" />
+                android:textColor="@color/cute_text_primary"
+                android:textSize="14sp"
+                android:alpha="0.8" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:text="2. User Accounts"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -105,15 +107,16 @@
                 android:layout_marginTop="8dp"
                 android:lineSpacingExtra="4dp"
                 android:text="You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account."
-                android:textColor="#BBBBBB"
-                android:textSize="14sp" />
+                android:textColor="@color/cute_text_primary"
+                android:textSize="14sp"
+                android:alpha="0.8" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:text="3. Data and Security"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -123,15 +126,16 @@
                 android:layout_marginTop="8dp"
                 android:lineSpacingExtra="4dp"
                 android:text="We store your transaction data securely using industry-standard encryption through Firebase Services."
-                android:textColor="#BBBBBB"
-                android:textSize="14sp" />
+                android:textColor="@color/cute_text_primary"
+                android:textSize="14sp"
+                android:alpha="0.8" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:text="4. Termination"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -141,8 +145,9 @@
                 android:layout_marginTop="8dp"
                 android:lineSpacingExtra="4dp"
                 android:text="We reserve the right to terminate or suspend access to our service immediately, without prior notice, for any violation of these terms."
-                android:textColor="#BBBBBB"
-                android:textSize="14sp" />
+                android:textColor="@color/cute_text_primary"
+                android:textSize="14sp"
+                android:alpha="0.8" />
 
         </LinearLayout>
     </ScrollView>

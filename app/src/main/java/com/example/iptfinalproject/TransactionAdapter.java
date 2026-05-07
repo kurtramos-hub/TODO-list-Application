@@ -1,27 +1,33 @@
 package com.example.iptfinalproject;
 
-import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.Locale;
 
+/**
+ * Adapter for displaying transaction items in a list.
+ */
 public class TransactionAdapter extends RecyclerView.Adapter<TransactionAdapter.ViewHolder> {
 
-    ArrayList<TransactionGroup> groups;
-    OnTransactionActionListener listener;
+    private final ArrayList<Transaction> transactions;
+    private final OnTransactionActionListener listener;
 
     public interface OnTransactionActionListener {
-        void onDelete(TransactionGroup group);
-        void onEdit(TransactionGroup group);
+        void onDelete(Transaction transaction);
+        void onEdit(Transaction transaction);
     }
 
-    public TransactionAdapter(ArrayList<TransactionGroup> groups, OnTransactionActionListener listener) {
-        this.groups = groups;
+    public TransactionAdapter(ArrayList<Transaction> transactions, OnTransactionActionListener listener) {
+        this.transactions = transactions;
         this.listener = listener;
     }
 
@@ -34,29 +40,29 @@ public class TransactionAdapter extends RecyclerView.Adapter<TransactionAdapter.
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        TransactionGroup group = groups.get(position);
+        Transaction transaction = transactions.get(position);
 
-        holder.category.setText(group.getCategory());
-        holder.date.setText(group.getDate());
+        holder.category.setText(transaction.getCategory());
         
-        // Show as integer to match image "₱ 000"
-        holder.amount.setText("₱ " + (int)group.getTotalAmount());
+        SimpleDateFormat sdf = new SimpleDateFormat("MMMM d, yyyy", Locale.getDefault());
+        holder.date.setText(sdf.format(new Date(transaction.getTimestamp())));
+        
+        holder.amount.setText(String.format(Locale.getDefault(), "₱ %.2f", transaction.getAmount()));
 
-        // Set Icon
-        holder.icon.setImageResource(getIconResource(group.getCategory()));
+        holder.icon.setImageResource(getIconResource(transaction.getCategory()));
 
-        // Set Color based on type
-        if ("Income".equalsIgnoreCase(group.getType())) {
-            holder.amount.setTextColor(Color.parseColor("#00D66B")); // Green
+        // Set amount color based on type (Income = Green, Expense = Red)
+        if ("Income".equalsIgnoreCase(transaction.getType())) {
+            holder.amount.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.pastel_green));
         } else {
-            holder.amount.setTextColor(Color.parseColor("#FF4B3E")); // Red
+            holder.amount.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.pastel_red));
         }
 
-        holder.itemView.setOnClickListener(v -> listener.onEdit(group));
+        holder.itemView.setOnClickListener(v -> listener.onEdit(transaction));
     }
 
     @Override
-    public int getItemCount() { return groups.size(); }
+    public int getItemCount() { return transactions.size(); }
 
     private int getIconResource(String category) {
         if (category == null) return R.drawable.ic_help;

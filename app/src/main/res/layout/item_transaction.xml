@@ -3,10 +3,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
-    app:cardBackgroundColor="#151515"
-    app:cardCornerRadius="8dp"
-    app:cardElevation="0dp">
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="@color/white"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="2dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -18,10 +18,10 @@
         <!-- Smaller Icon -->
         <ImageView
             android:id="@+id/itemIcon"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:src="@drawable/ic_transport"
-            app:tint="#FFFFFF" />
+            app:tint="@color/pink_primary" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -35,7 +35,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Transport"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -45,8 +45,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="May 5, 2026"
-                android:textColor="#888888"
-                android:textSize="12sp" />
+                android:textColor="@color/cute_text_primary"
+                android:textSize="12sp"
+                android:alpha="0.7" />
         </LinearLayout>
 
         <TextView
@@ -54,7 +55,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="₱ 000"
-            android:textColor="#FF4B3E"
+            android:textColor="@color/cute_text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
 

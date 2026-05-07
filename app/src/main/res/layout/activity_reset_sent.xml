@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="24dp"
-    android:background="#000000">
+    android:background="@color/cute_background">
 
     <!-- 1. Top Spacer: This will share space with the middle spacer to keep content centered -->
     <Space
@@ -19,7 +19,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="Reset Password"
-        android:textColor="#1293E6"
+        android:textColor="@color/cute_text_primary"
         android:textSize="34sp"
         android:textStyle="bold" />
 
@@ -29,9 +29,10 @@
         android:layout_marginTop="16dp"
         android:gravity="center"
         android:text="We have sent an email with instructions to reset your password."
-        android:textColor="#FFFFFF"
+        android:textColor="@color/cute_text_primary"
         android:textAlignment="center"
-        android:textSize="16sp" />
+        android:textSize="16sp"
+        android:alpha="0.8" />
 
     <Button
         android:id="@+id/btnBackToLogin"
@@ -40,8 +41,8 @@
         android:text="Back to Login"
         android:layout_marginTop="40dp"
         android:textStyle="bold"
-        android:textColor="#000000"
-        android:backgroundTint="#168FDB"
+        android:textColor="@color/white"
+        android:backgroundTint="@color/pink_primary"
         android:textAllCaps="false"
         android:textSize="16sp"
         app:cornerRadius="14dp" />
@@ -63,19 +64,23 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="By using the app, you agree to the"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textColor="@color/cute_text_primary"
+            android:textSize="14sp"
             android:gravity="center" />
 
         <TextView
+            android:id="@+id/tvTerms"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Terms and Privacy Policy"
-            android:textColor="#1293E6"
-            android:textSize="16sp"
+            android:text="Terms and Condition Policy"
+            android:textColor="@color/accent_green"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:gravity="center"
-            android:layout_marginTop="4dp" />
+            android:layout_marginTop="4dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground" />
 
     </LinearLayout>
 

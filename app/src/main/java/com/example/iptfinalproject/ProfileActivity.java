@@ -26,19 +26,22 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 public class ProfileActivity extends AppCompatActivity {
 
-    FirebaseAuth mAuth;
-    FirebaseFirestore db;
+    private FirebaseAuth mAuth;
+    private FirebaseFirestore db;
 
-    TextView profileUsername, profileEmail, btnSignOut;
-    ImageView profileImage, btnChangeProfilePic;
-    LinearLayout btnEditAccount, btnRate, btnX, btnFacebook, btnHelp, btnTerms, btnPrivacy;
-    LinearLayout navHome, navChart, navProfile;
+    private TextView profileUsername, profileEmail, btnSignOut;
+    private ImageView profileImage, btnChangeProfilePic;
+    private LinearLayout btnEditAccount, btnRate, btnX, btnFacebook, btnHelp, btnTerms, btnPrivacy;
+    private LinearLayout navHome, navChart, navProfile;
 
-    // Gallery picker launcher
     private final ActivityResultLauncher<String> getContent = registerForActivityResult(
             new ActivityResultContracts.GetContent(),
             uri -> {
                 if (uri != null) {
+                    // Remove placeholder padding for the uploaded photo
+                    profileImage.setPadding(0, 0, 0, 0);
+                    profileImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    
                     Glide.with(this)
                             .load(uri)
                             .apply(RequestOptions.circleCropTransform())
@@ -55,54 +58,31 @@ public class ProfileActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        // Initialize Views
+        initViews();
+        setupNavigation();
+        setupClickListeners();
+        loadUserData();
+    }
+
+    private void initViews() {
         profileUsername = findViewById(R.id.profileUsername);
         profileEmail = findViewById(R.id.profileEmail);
         profileImage = findViewById(R.id.profileImage);
         btnChangeProfilePic = findViewById(R.id.btnChangeProfilePic);
         btnEditAccount = findViewById(R.id.btnEditAccount);
-        
         btnRate = findViewById(R.id.btnRate);
         btnX = findViewById(R.id.btnX);
         btnFacebook = findViewById(R.id.btnFacebook);
         btnHelp = findViewById(R.id.btnHelp);
         btnTerms = findViewById(R.id.btnTerms);
         btnPrivacy = findViewById(R.id.btnPrivacy);
-        
         btnSignOut = findViewById(R.id.btnSignOut);
-
         navHome = findViewById(R.id.navHome);
         navChart = findViewById(R.id.navChart);
         navProfile = findViewById(R.id.navProfile);
+    }
 
-        loadUserData();
-
-        // --- BUTTON ACTIONS ---
-
-        // Change Profile Picture
-        btnChangeProfilePic.setOnClickListener(v -> getContent.launch("image/*"));
-
-        // Edit Account Info (Username)
-        btnEditAccount.setOnClickListener(v -> showEditNameDialog());
-
-        // Social Buttons
-        btnRate.setOnClickListener(v -> openUrl("https://play.google.com/store/apps/details?id=" + getPackageName()));
-        btnX.setOnClickListener(v -> openUrl("https://x.com/iptfinalproject"));
-        btnFacebook.setOnClickListener(v -> openUrl("https://facebook.com/iptfinalproject"));
-
-        // Support Pages
-        btnHelp.setOnClickListener(v -> startActivity(new Intent(this, HelpActivity.class)));
-        btnTerms.setOnClickListener(v -> startActivity(new Intent(this, TermsActivity.class)));
-        btnPrivacy.setOnClickListener(v -> startActivity(new Intent(this, PrivacyActivity.class)));
-
-        // Sign Out
-        btnSignOut.setOnClickListener(v -> {
-            mAuth.signOut();
-            startActivity(new Intent(ProfileActivity.this, LoginActivity.class));
-            finish();
-        });
-
-        // Bottom Navigation
+    private void setupNavigation() {
         navHome.setOnClickListener(v -> {
             startActivity(new Intent(this, DashboardActivity.class));
             overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
@@ -116,12 +96,29 @@ public class ProfileActivity extends AppCompatActivity {
         });
     }
 
+    private void setupClickListeners() {
+        btnChangeProfilePic.setOnClickListener(v -> getContent.launch("image/*"));
+        btnEditAccount.setOnClickListener(v -> showEditNameDialog());
+
+        btnRate.setOnClickListener(v -> openUrl("https://play.google.com/store/apps/details?id=" + getPackageName()));
+        btnX.setOnClickListener(v -> openUrl("https://x.com/iptfinalproject"));
+        btnFacebook.setOnClickListener(v -> openUrl("https://facebook.com/iptfinalproject"));
+
+        btnHelp.setOnClickListener(v -> startActivity(new Intent(this, HelpActivity.class)));
+        btnTerms.setOnClickListener(v -> startActivity(new Intent(this, TermsActivity.class)));
+        btnPrivacy.setOnClickListener(v -> startActivity(new Intent(this, PrivacyActivity.class)));
+
+        btnSignOut.setOnClickListener(v -> {
+            mAuth.signOut();
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
+        });
+    }
+
     private void loadUserData() {
         FirebaseUser user = mAuth.getCurrentUser();
         if (user != null) {
             profileEmail.setText(user.getEmail());
-            
-            // Set name from DisplayName or fall back to email prefix
             if (user.getDisplayName() != null && !user.getDisplayName().isEmpty()) {
                 profileUsername.setText(user.getDisplayName());
             } else {
@@ -131,8 +128,11 @@ public class ProfileActivity extends AppCompatActivity {
                 }
             }
 
-            // Set profile image if available
             if (user.getPhotoUrl() != null) {
+                // Clear placeholder padding for existing profile photo
+                profileImage.setPadding(0, 0, 0, 0);
+                profileImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
+
                 Glide.with(this)
                         .load(user.getPhotoUrl())
                         .apply(RequestOptions.circleCropTransform())
@@ -148,7 +148,6 @@ public class ProfileActivity extends AppCompatActivity {
                 .setView(dialogView)
                 .create();
 
-        // Set background to transparent to see the rounded corners of our custom layout
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         }
@@ -158,10 +157,9 @@ public class ProfileActivity extends AppCompatActivity {
         TextView btnSave = dialogView.findViewById(R.id.btnSaveDialog);
 
         input.setText(profileUsername.getText().toString());
-        input.setSelection(input.getText().length()); // Cursor at the end
+        input.setSelection(input.getText().length());
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
-
         btnSave.setOnClickListener(v -> {
             String newName = input.getText().toString().trim();
             if (!newName.isEmpty()) {

@@ -3,20 +3,21 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@color/cute_background"
     android:orientation="vertical"
     android:padding="28dp">
 
 
     <ImageButton
         android:id="@+id/backButton"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
         android:layout_marginTop="25dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Back"
         android:scaleType="centerInside"
-        android:src="@drawable/ic_back" />
+        android:src="@drawable/ic_back"
+        app:tint="@color/accent_green" />
 
     <Space
         android:layout_width="match_parent"
@@ -27,7 +28,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="Welcome Back"
-        android:textColor="#1293E6"
+        android:textColor="@color/cute_text_primary"
         android:textSize="34sp"
         android:textStyle="bold" />
 
@@ -37,44 +38,53 @@
         android:layout_marginTop="16dp"
         android:gravity="center"
         android:text="Sign in to your account"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/cute_text_primary"
         android:textSize="16sp" />
 
     <EditText
         android:id="@+id/loginEmail"
         android:layout_width="match_parent"
-        android:layout_height="40dp"
+        android:layout_height="54dp"
         android:layout_marginTop="40dp"
         android:background="@drawable/rounded_edittext"
         android:hint="Email Address"
         android:inputType="textEmailAddress"
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
-        android:textColor="#FFFFFF"
-        android:textColorHint="#FFFFFF" />
+        android:textColor="@color/cute_text_primary"
+        android:textColorHint="@color/pink_primary" />
 
-    <EditText
-        android:id="@+id/loginPassword"
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
-        android:layout_height="40dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
-        android:background="@drawable/rounded_edittext"
-        android:hint="Password"
-        android:inputType="textPassword"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:textColor="#FFFFFF"
-        android:textColorHint="#FFFFFF" />
+        app:hintEnabled="false"
+        app:endIconMode="password_toggle"
+        app:endIconTint="@color/pink_primary">
+
+        <EditText
+            android:id="@+id/loginPassword"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:background="@drawable/rounded_edittext"
+            android:hint="Password"
+            android:inputType="textPassword"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/cute_text_primary"
+            android:textColorHint="@color/pink_primary" />
+
+    </com.google.android.material.textfield.TextInputLayout>
 
     <TextView
         android:id="@+id/forgotPassword"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
+        android:layout_marginTop="20dp"
         android:gravity="end"
         android:text="Forgot Password?"
-        android:textColor="#FFFFFF"
-        android:textSize="16sp"
+        android:textColor="@color/accent_green"
+        android:textSize="14sp"
         android:textStyle="bold" />
 
     <Button
@@ -82,9 +92,9 @@
         android:layout_width="match_parent"
         android:layout_height="58dp"
         android:layout_marginTop="40dp"
-        android:backgroundTint="#168FDB"
+        android:backgroundTint="@color/pink_primary"
         android:text="Log in"
-        android:textColor="#000000"
+        android:textColor="@color/white"
         android:textStyle="bold"
         android:textSize="16sp"
         app:cornerRadius="14dp" />
@@ -98,9 +108,9 @@
 
         <View
             android:layout_width="0dp"
-            android:layout_height="2dp"
+            android:layout_height="1dp"
             android:layout_weight="1"
-            android:background="#FFFFFF" />
+            android:background="@color/pink_light" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -108,14 +118,14 @@
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
             android:text="Or"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp" />
+            android:textColor="@color/cute_text_primary"
+            android:textSize="14sp" />
 
         <View
             android:layout_width="0dp"
-            android:layout_height="2dp"
+            android:layout_height="1dp"
             android:layout_weight="1"
-            android:background="#FFFFFF" />
+            android:background="@color/pink_light" />
 
     </LinearLayout>
 
@@ -130,10 +140,10 @@
         android:drawableLeft="@drawable/drawable_google_button_icon"
         android:drawablePadding="15dp"
         android:gravity="center_vertical|start"
-        android:paddingLeft="80dp"
+        android:paddingLeft="95dp"
         android:paddingRight="16dp"
         android:textAllCaps="false"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/cute_text_primary"
         android:textSize="16sp"
         android:textStyle="bold" />
 
@@ -145,8 +155,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="80dp"
-        android:layout_marginBottom="40dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="20dp"
         android:gravity="center"
         android:orientation="horizontal">
 
@@ -155,8 +165,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Don’t have an account? "
-            android:textColor="#FFFFFF"
-            android:textSize="16sp" />
+            android:textColor="@color/cute_text_primary"
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/goToRegister"
@@ -164,8 +174,8 @@
             android:layout_height="wrap_content"
             android:layout_marginLeft="5dp"
             android:text="Sign up"
-            android:textColor="#1293E6"
-            android:textSize="16sp"
+            android:textColor="@color/accent_green"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 

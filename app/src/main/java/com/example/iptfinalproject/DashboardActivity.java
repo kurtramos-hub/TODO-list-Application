@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,26 +28,25 @@ import java.util.Locale;
 
 public class DashboardActivity extends AppCompatActivity {
 
-    FirebaseAuth mAuth;
-    FirebaseFirestore db;
+    private FirebaseAuth mAuth;
+    private FirebaseFirestore db;
 
-    TextView btnAdd, incomeTotalText, expenseTotalText;
-    ImageView btnFilter;
-    LinearLayout navHome, navChart, navProfile;
+    private TextView btnAdd, incomeTotalText, expenseTotalText;
+    private ImageView btnFilter;
+    private LinearLayout navHome, navChart, navProfile;
 
-    RecyclerView transactionRecyclerView;
-    ArrayList<TransactionGroup> transactionList;
-    TransactionAdapter adapter;
+    private RecyclerView transactionRecyclerView;
+    private ArrayList<Transaction> transactionList;
+    private TransactionAdapter adapter;
 
-    String selectedFilter = "All";
-    String selectedSort = "Newest";
+    private String selectedFilter = "All";
+    private String selectedSort = "Newest";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         mAuth = FirebaseAuth.getInstance();
-
         if (mAuth.getCurrentUser() == null) {
             startActivity(new Intent(this, LoginActivity.class));
             finish();
@@ -54,55 +54,50 @@ public class DashboardActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_dashboard);
-
         db = FirebaseFirestore.getInstance();
 
+        initViews();
+        setupRecyclerView();
+        setupClickListeners();
+        loadTransactions();
+    }
+
+    private void initViews() {
         btnFilter = findViewById(R.id.btnFilter);
         btnAdd = findViewById(R.id.btnAdd);
         incomeTotalText = findViewById(R.id.incomeTotalText);
         expenseTotalText = findViewById(R.id.expenseTotalText);
-
         navHome = findViewById(R.id.navHome);
         navChart = findViewById(R.id.navChart);
         navProfile = findViewById(R.id.navProfile);
-
         transactionRecyclerView = findViewById(R.id.transactionRecyclerView);
-        transactionRecyclerView.setVisibility(View.VISIBLE);
+    }
 
+    private void setupRecyclerView() {
         transactionList = new ArrayList<>();
+        adapter = new TransactionAdapter(transactionList, new TransactionAdapter.OnTransactionActionListener() {
+            @Override
+            public void onDelete(Transaction transaction) {
+                deleteTransaction(transaction);
+            }
 
-        adapter = new TransactionAdapter(
-                transactionList,
-                new TransactionAdapter.OnTransactionActionListener() {
-                    @Override
-                    public void onDelete(TransactionGroup group) {
-                        deleteTransactionGroup(group);
-                    }
-
-                    @Override
-                    public void onEdit(TransactionGroup group) {
-                        if (group.getTransactions() != null && !group.getTransactions().isEmpty()) {
-                            showCardOptions(group.getTransactions().get(0));
-                        }
-                    }
-                }
-        );
+            @Override
+            public void onEdit(Transaction transaction) {
+                showEditTransactionDialog(transaction);
+            }
+        });
 
         transactionRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         transactionRecyclerView.setAdapter(adapter);
+    }
 
-        loadTransactions();
-
+    private void setupClickListeners() {
         btnAdd.setOnClickListener(v -> {
             startActivity(new Intent(DashboardActivity.this, ExpenseActivity.class));
             overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
         });
 
         btnFilter.setOnClickListener(v -> showFilterSheet());
-
-        navHome.setOnClickListener(v -> {
-            // current page
-        });
 
         navChart.setOnClickListener(v -> {
             startActivity(new Intent(DashboardActivity.this, ChartActivity.class));
@@ -117,12 +112,12 @@ public class DashboardActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Shows filter and sort options in a bottom sheet.
+     */
     private void showFilterSheet() {
-        BottomSheetDialog bottomSheetDialog =
-                new BottomSheetDialog(DashboardActivity.this);
-
-        View view = getLayoutInflater()
-                .inflate(R.layout.bottom_sheet_filter, null);
+        BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(this);
+        View view = getLayoutInflater().inflate(R.layout.bottom_sheet_filter, null);
 
         AppCompatButton filterIncome = view.findViewById(R.id.filterIncome);
         AppCompatButton filterExpense = view.findViewById(R.id.filterExpense);
@@ -136,57 +131,21 @@ public class DashboardActivity extends AppCompatActivity {
         final String[] tempFilter = {selectedFilter};
         final String[] tempSort = {selectedSort};
 
-        if (selectedFilter.equals("Income")) {
-            selectFilterButton(filterIncome);
-        } else if (selectedFilter.equals("Expense")) {
-            selectFilterButton(filterExpense);
-        }
+        // Highlight currently selected
+        if (selectedFilter.equals("Income")) selectButton(filterIncome);
+        else if (selectedFilter.equals("Expense")) selectButton(filterExpense);
 
-        if (selectedSort.equals("Highest")) {
-            selectFilterButton(sortHighest);
-        } else if (selectedSort.equals("Lowest")) {
-            selectFilterButton(sortLowest);
-        } else if (selectedSort.equals("Newest")) {
-            selectFilterButton(sortNewest);
-        } else if (selectedSort.equals("Oldest")) {
-            selectFilterButton(sortOldest);
-        }
+        if (selectedSort.equals("Highest")) selectButton(sortHighest);
+        else if (selectedSort.equals("Lowest")) selectButton(sortLowest);
+        else if (selectedSort.equals("Newest")) selectButton(sortNewest);
+        else if (selectedSort.equals("Oldest")) selectButton(sortOldest);
 
-        filterIncome.setOnClickListener(v -> {
-            tempFilter[0] = "Income";
-            resetFilterButtons(filterIncome, filterExpense);
-            selectFilterButton(filterIncome);
-        });
-
-        filterExpense.setOnClickListener(v -> {
-            tempFilter[0] = "Expense";
-            resetFilterButtons(filterIncome, filterExpense);
-            selectFilterButton(filterExpense);
-        });
-
-        sortHighest.setOnClickListener(v -> {
-            tempSort[0] = "Highest";
-            resetFilterButtons(sortHighest, sortLowest, sortNewest, sortOldest);
-            selectFilterButton(sortHighest);
-        });
-
-        sortLowest.setOnClickListener(v -> {
-            tempSort[0] = "Lowest";
-            resetFilterButtons(sortHighest, sortLowest, sortNewest, sortOldest);
-            selectFilterButton(sortLowest);
-        });
-
-        sortNewest.setOnClickListener(v -> {
-            tempSort[0] = "Newest";
-            resetFilterButtons(sortHighest, sortLowest, sortNewest, sortOldest);
-            selectFilterButton(sortNewest);
-        });
-
-        sortOldest.setOnClickListener(v -> {
-            tempSort[0] = "Oldest";
-            resetFilterButtons(sortHighest, sortLowest, sortNewest, sortOldest);
-            selectFilterButton(sortOldest);
-        });
+        filterIncome.setOnClickListener(v -> { tempFilter[0] = "Income"; resetButtonStyles(filterIncome, filterExpense); selectButton(filterIncome); });
+        filterExpense.setOnClickListener(v -> { tempFilter[0] = "Expense"; resetButtonStyles(filterIncome, filterExpense); selectButton(filterExpense); });
+        sortHighest.setOnClickListener(v -> { tempSort[0] = "Highest"; resetButtonStyles(sortHighest, sortLowest, sortNewest, sortOldest); selectButton(sortHighest); });
+        sortLowest.setOnClickListener(v -> { tempSort[0] = "Lowest"; resetButtonStyles(sortHighest, sortLowest, sortNewest, sortOldest); selectButton(sortLowest); });
+        sortNewest.setOnClickListener(v -> { tempSort[0] = "Newest"; resetButtonStyles(sortHighest, sortLowest, sortNewest, sortOldest); selectButton(sortNewest); });
+        sortOldest.setOnClickListener(v -> { tempSort[0] = "Oldest"; resetButtonStyles(sortHighest, sortLowest, sortNewest, sortOldest); selectButton(sortOldest); });
 
         btnApply.setOnClickListener(v -> {
             selectedFilter = tempFilter[0];
@@ -206,19 +165,20 @@ public class DashboardActivity extends AppCompatActivity {
         bottomSheetDialog.show();
     }
 
-    private void selectFilterButton(AppCompatButton button) {
-        button.setBackgroundResource(R.drawable.filter_button_blue);
+    private void selectButton(AppCompatButton button) {
+        button.setBackgroundResource(R.drawable.filter_button);
         button.setTextColor(0xFFFFFFFF);
     }
 
-    private void resetFilterButtons(AppCompatButton... buttons) {
+    private void resetButtonStyles(AppCompatButton... buttons) {
         for (AppCompatButton button : buttons) {
             button.setBackgroundResource(R.drawable.filter_button_outline);
             button.setTextColor(0xFFFFFFFF);
         }
     }
 
-    private void showCardOptions(Transaction transaction) {
+    //update and delete
+    private void showEditTransactionDialog(Transaction transaction) {
         BottomSheetDialog dialog = new BottomSheetDialog(this);
         View view = getLayoutInflater().inflate(R.layout.item_edit_row, null);
         dialog.setContentView(view);
@@ -228,17 +188,14 @@ public class DashboardActivity extends AppCompatActivity {
         AppCompatButton btnUpdate = view.findViewById(R.id.btnUpdate);
         AppCompatButton btnDelete = view.findViewById(R.id.btnDelete);
 
-        // 1. Setup Spinner Categories based on type
         String[] categories = transaction.getType().equalsIgnoreCase("Income") ?
                 new String[]{"Allowance", "Salary", "Investment", "Bonus", "Part-time"} :
                 new String[]{"Transport", "Food", "Entertainment", "Grocery", "Electronics", "Gifts", "Clothing", "Beauty", "Medical"};
 
-        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this,
-                R.layout.spinner_item, categories);
+        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, categories);
         spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         categorySpinner.setAdapter(spinnerAdapter);
 
-        // 2. Set Current Values
         amountInput.setText(String.valueOf(transaction.getAmount()));
         for (int i = 0; i < categories.length; i++) {
             if (categories[i].equals(transaction.getCategory())) {
@@ -247,11 +204,9 @@ public class DashboardActivity extends AppCompatActivity {
             }
         }
 
-        // 3. Update Logic
         btnUpdate.setOnClickListener(v -> {
             String newAmount = amountInput.getText().toString().trim();
             String newCategory = categorySpinner.getSelectedItem().toString();
-
             if (newAmount.isEmpty()) return;
 
             HashMap<String, Object> updates = new HashMap<>();
@@ -262,157 +217,82 @@ public class DashboardActivity extends AppCompatActivity {
                     .update(updates)
                     .addOnSuccessListener(aVoid -> {
                         Toast.makeText(this, "Transaction Updated", Toast.LENGTH_SHORT).show();
-                        loadTransactions(); // Refresh list
+                        loadTransactions();
                         dialog.dismiss();
                     });
         });
 
-        // 4. Delete Logic
         btnDelete.setOnClickListener(v -> {
-            // Optional: Add an "Are you sure?" AlertDialog here
-            db.collection("transactions").document(transaction.getId())
-                    .delete()
-                    .addOnSuccessListener(aVoid -> {
-                        Toast.makeText(this, "Transaction Deleted", Toast.LENGTH_SHORT).show();
-                        loadTransactions(); // Refresh list
-                        dialog.dismiss();
-                    });
+            deleteTransaction(transaction);
+            dialog.dismiss();
         });
 
         dialog.show();
     }
 
+    //filters
     private void loadTransactions() {
+        if (mAuth.getCurrentUser() == null) return;
+
         db.collection("transactions")
                 .whereEqualTo("userId", mAuth.getCurrentUser().getUid())
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-
                     transactionList.clear();
-
-                    HashMap<String, TransactionGroup> groupedMap = new HashMap<>();
-
                     double totalIncome = 0;
                     double totalExpense = 0;
 
-                    for (var doc : queryDocumentSnapshots) {
+                    for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+                        Transaction transaction = doc.toObject(Transaction.class);
+                        transaction.setId(doc.getId()); // Ensure ID is set
 
-                        String category = doc.getString("category");
-                        String type = doc.getString("type");
-                        Double amountValue = doc.getDouble("amount");
-                        Long timestampValue = doc.getLong("timestamp");
-                        String sessionId = doc.getString("sessionId");
-
-                        if (category == null) {
-                            category = "Unknown";
-                        }
-
-                        if (type == null) {
-                            type = "Expense";
-                        }
-
-                        if (amountValue == null) {
-                            continue;
-                        }
-
-                        if (timestampValue == null) {
-                            timestampValue = System.currentTimeMillis();
-                        }
-
-                        if (sessionId == null || sessionId.isEmpty()) {
-                            sessionId = doc.getId();
-                        }
-
-                        Transaction transaction = new Transaction(
-                                doc.getId(),
-                                category,
-                                type,
-                                amountValue,
-                                timestampValue,
-                                sessionId
-                        );
-
-                        if (!groupedMap.containsKey(sessionId)) {
-                            groupedMap.put(
-                                    sessionId,
-                                    new TransactionGroup(sessionId, type)
-                            );
-                        }
-
-                        groupedMap.get(sessionId).addTransaction(transaction);
-
-                        if ("Income".equals(type)) {
-                            totalIncome += amountValue;
+                        if ("Income".equals(transaction.getType())) {
+                            totalIncome += transaction.getAmount();
                         } else {
-                            totalExpense += amountValue;
+                            totalExpense += transaction.getAmount();
+                        }
+
+                        if (selectedFilter.equals("All") || selectedFilter.equalsIgnoreCase(transaction.getType())) {
+                            transactionList.add(transaction);
                         }
                     }
 
-                    transactionList.addAll(groupedMap.values());
-
-                    if (!selectedFilter.equals("All")) {
-                        ArrayList<TransactionGroup> filteredList = new ArrayList<>();
-
-                        for (TransactionGroup group : transactionList) {
-                            if (selectedFilter.equals(group.getType())) {
-                                filteredList.add(group);
-                            }
-                        }
-
-                        transactionList.clear();
-                        transactionList.addAll(filteredList);
-                    }
-
-                    if (selectedSort.equals("Highest")) {
-                        Collections.sort(transactionList, (a, b) ->
-                                Double.compare(b.getTotalAmount(), a.getTotalAmount()));
-                    } else if (selectedSort.equals("Lowest")) {
-                        Collections.sort(transactionList, (a, b) ->
-                                Double.compare(a.getTotalAmount(), b.getTotalAmount()));
-                    } else if (selectedSort.equals("Newest")) {
-                        Collections.sort(transactionList, (a, b) ->
-                                Long.compare(
-                                        b.getTransactions().get(0).getTimestamp(),
-                                        a.getTransactions().get(0).getTimestamp()
-                                ));
-                    } else if (selectedSort.equals("Oldest")) {
-                        Collections.sort(transactionList, (a, b) ->
-                                Long.compare(
-                                        a.getTransactions().get(0).getTimestamp(),
-                                        b.getTransactions().get(0).getTimestamp()
-                                ));
-                    }
-
-                    incomeTotalText.setText(String.format(Locale.getDefault(), "₱ %.2f", totalIncome));
-                    expenseTotalText.setText(String.format(Locale.getDefault(), "₱ %.2f", totalExpense));
-
-                    adapter.notifyDataSetChanged();
+                    sortList();
+                    updateUI(totalIncome, totalExpense);
                 })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(
-                            DashboardActivity.this,
-                            "Firestore error: " + e.getMessage(),
-                            Toast.LENGTH_LONG
-                    ).show();
-                });
+                .addOnFailureListener(e -> Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 
-    private void deleteTransactionGroup(TransactionGroup group) {
-        for (Transaction transaction : group.getTransactions()) {
-            db.collection("transactions")
-                    .document(transaction.getId())
-                    .delete();
+    private void sortList() {
+        if (selectedSort.equals("Highest")) {
+            Collections.sort(transactionList, (a, b) -> Double.compare(b.getAmount(), a.getAmount()));
+        } else if (selectedSort.equals("Lowest")) {
+            Collections.sort(transactionList, (a, b) -> Double.compare(a.getAmount(), b.getAmount()));
+        } else if (selectedSort.equals("Newest")) {
+            Collections.sort(transactionList, (a, b) -> Long.compare(b.getTimestamp(), a.getTimestamp()));
+        } else if (selectedSort.equals("Oldest")) {
+            Collections.sort(transactionList, (a, b) -> Long.compare(a.getTimestamp(), b.getTimestamp()));
         }
+    }
 
-        loadTransactions();
+    private void updateUI(double totalIncome, double totalExpense) {
+        incomeTotalText.setText(String.format(Locale.getDefault(), "₱ %.2f", totalIncome));
+        expenseTotalText.setText(String.format(Locale.getDefault(), "₱ %.2f", totalExpense));
+        adapter.notifyDataSetChanged();
+    }
+
+    private void deleteTransaction(Transaction transaction) {
+        db.collection("transactions").document(transaction.getId())
+                .delete()
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(this, "Transaction Deleted", Toast.LENGTH_SHORT).show();
+                    loadTransactions();
+                });
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-
-        if (mAuth != null && mAuth.getCurrentUser() != null) {
-            loadTransactions();
-        }
+        loadTransactions();
     }
 }

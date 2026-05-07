@@ -8,6 +8,7 @@ public class PrivacyActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_privacy);
+
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
     }
 }

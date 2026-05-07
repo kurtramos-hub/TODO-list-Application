@@ -12,6 +12,13 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Iptfinalproject">
 
+        <activity android:name=".LandingActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
 
         <activity android:name=".LoginActivity" />
         <activity android:name=".RegisterActivity" />
@@ -24,17 +31,7 @@
         <activity android:name=".HelpActivity" />
         <activity android:name=".TermsActivity" />
         <activity android:name=".PrivacyActivity" />
-
-        <!-- Main Activity -->
-        <activity android:name=".DashboardActivity"
-            android:exported="true">
-
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
-        </activity>
+        <activity android:name=".DashboardActivity" />
 
     </application>
 

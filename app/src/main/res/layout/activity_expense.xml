@@ -3,43 +3,42 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@color/cute_background"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="35dp">
+        android:padding="28dp">
 
         <!-- Header -->
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="25dp"
+            android:layout_marginTop="10dp"
             android:layout_marginBottom="32dp">
 
             <ImageButton
                 android:id="@+id/backButton"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Back"
                 android:scaleType="centerInside"
-                android:layout_marginTop="5dp"
                 android:src="@drawable/ic_back"
-                app:tint="#FFFFFF" />
+                app:tint="@color/accent_green" />
 
             <TextView
                 android:id="@+id/titleExpense"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
-                android:layout_marginStart="20dp"
+                android:layout_marginStart="16dp"
                 android:layout_toEndOf="@id/backButton"
-                android:text="Add Transaction"
-                android:textColor="#FFFFFF"
-                android:textSize="22sp"
+                android:text="Add Expense"
+                android:textColor="@color/cute_text_primary"
+                android:textSize="24sp"
                 android:textStyle="bold" />
         </RelativeLayout>
 
@@ -48,35 +47,35 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Type"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
+            android:textColor="@color/cute_text_primary"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="12dp"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
             android:layout_marginBottom="24dp"
             android:background="@drawable/rounded_edittext"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
                 android:text="Expense"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/cute_text_primary"
                 android:textSize="16sp" />
 
             <ImageView
                 android:id="@+id/switchIcon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
                 android:src="@drawable/ic_change"
-                app:tint="#FFFFFF" />
+                app:tint="@color/accent_green" />
         </RelativeLayout>
 
         <!-- Input Section: Date -->
@@ -84,21 +83,21 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Date"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
+            android:textColor="@color/cute_text_primary"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/btnToday"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="12dp"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
             android:layout_marginBottom="24dp"
             android:background="@drawable/rounded_edittext"
             android:gravity="center_vertical"
-            android:paddingStart="12dp"
-            android:text="Date"
-            android:textColor="#FFFFFF"
+            android:paddingStart="16dp"
+            android:text="Select Date"
+            android:textColor="@color/cute_text_primary"
             android:textSize="16sp" />
 
         <!-- Input Section: Amount -->
@@ -106,169 +105,310 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Amount (₱)"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
+            android:textColor="@color/cute_text_primary"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <EditText
             android:id="@+id/amountText"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="12dp"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
             android:layout_marginBottom="32dp"
             android:background="@drawable/rounded_edittext"
             android:gravity="center_vertical"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
             android:hint="0.00"
-            android:textColorHint="#888888"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
             android:inputType="numberDecimal"
-            android:importantForAutofill="no" />
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:textColor="@color/cute_text_primary"
+            android:textColorHint="@color/pink_primary"
+            android:textSize="16sp" />
 
         <!-- Category Section -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Category"
-            android:textColor="#FFFFFF"
-            android:textSize="20sp"
+            android:textColor="@color/cute_text_primary"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <GridLayout
             android:id="@+id/categoryGrid"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="16dp"
             android:columnCount="3"
             android:useDefaultMargins="true">
 
-            <!-- Transport Item -->
             <LinearLayout
                 android:id="@+id/categoryTransport"
-                style="@style/CategoryItemStyle">
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+
                 <ImageView
-                    style="@style/CategoryIconStyle"
-                    android:src="@drawable/ic_transport" />
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_transport"
+                    app:tint="@color/pink_primary" />
+
                 <TextView
-                    style="@style/CategoryTextStyle"
-                    android:text="Transport" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Transport"
+                    android:textColor="@color/accent_green"
+                    android:textSize="12sp" />
+
             </LinearLayout>
 
-            <!-- Food Item -->
-            <LinearLayout
-                android:id="@+id/categoryFood"
-                style="@style/CategoryItemStyle">
+            <LinearLayout android:id="@+id/categoryFood"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+
                 <ImageView
-                    style="@style/CategoryIconStyle"
-                    android:src="@drawable/ic_food" />
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_food"
+                    app:tint="@color/pink_primary" />
+
                 <TextView
-                    style="@style/CategoryTextStyle"
-                    android:text="Food" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Food"
+                    android:textColor="@color/accent_green"
+                    android:textSize="12sp" />
+
             </LinearLayout>
 
-            <!-- Entertainment Item -->
             <LinearLayout
                 android:id="@+id/categoryEntertainment"
-                style="@style/CategoryItemStyle">
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+
                 <ImageView
-                    style="@style/CategoryIconStyle"
-                    android:src="@drawable/ic_entertainment" />
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_entertainment"
+                    app:tint="@color/pink_primary" />
+
                 <TextView
-                    style="@style/CategoryTextStyle"
-                    android:text="Entertainment" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Entertainment"
+                    android:textColor="@color/accent_green"
+                    android:textSize="12sp" />
+
             </LinearLayout>
 
-            <!-- Grocery Item -->
             <LinearLayout
                 android:id="@+id/categoryGrocery"
-                style="@style/CategoryItemStyle">
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+
                 <ImageView
-                    style="@style/CategoryIconStyle"
-                    android:src="@drawable/ic_grocery" />
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_grocery"
+                    app:tint="@color/pink_primary" />
+
                 <TextView
-                    style="@style/CategoryTextStyle"
-                    android:text="Grocery" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Grocery"
+                    android:textColor="@color/accent_green"
+                    android:textSize="12sp" />
+
             </LinearLayout>
 
-            <!-- Electronics Item -->
             <LinearLayout
                 android:id="@+id/categoryElectronics"
-                style="@style/CategoryItemStyle">
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+
                 <ImageView
-                    style="@style/CategoryIconStyle"
-                    android:src="@drawable/ic_electronics" />
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_electronics"
+                    app:tint="@color/pink_primary" />
+
                 <TextView
-                    style="@style/CategoryTextStyle"
-                    android:text="Electronics" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Electronics"
+                    android:textColor="@color/accent_green"
+                    android:textSize="12sp" />
+
             </LinearLayout>
 
-            <!-- Gifts Item -->
             <LinearLayout
                 android:id="@+id/categoryGifts"
-                style="@style/CategoryItemStyle">
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+
                 <ImageView
-                    style="@style/CategoryIconStyle"
-                    android:src="@drawable/ic_gifts" />
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_gifts"
+                    app:tint="@color/pink_primary" />
+
                 <TextView
-                    style="@style/CategoryTextStyle"
-                    android:text="Gifts" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Gifts"
+                    android:textColor="@color/accent_green"
+                    android:textSize="12sp" />
+
             </LinearLayout>
 
-            <!-- Clothing Item -->
             <LinearLayout
                 android:id="@+id/categoryClothing"
-                style="@style/CategoryItemStyle">
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+
                 <ImageView
-                    style="@style/CategoryIconStyle"
-                    android:src="@drawable/ic_clothing" />
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_clothing"
+                    app:tint="@color/pink_primary" />
+
                 <TextView
-                    style="@style/CategoryTextStyle"
-                    android:text="Clothing" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Clothing"
+                    android:textColor="@color/accent_green"
+                    android:textSize="12sp" />
+
             </LinearLayout>
 
-            <!-- Beauty Item -->
             <LinearLayout
                 android:id="@+id/categoryBeauty"
-                style="@style/CategoryItemStyle">
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+
                 <ImageView
-                    style="@style/CategoryIconStyle"
-                    android:src="@drawable/ic_beauty" />
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_beauty"
+                    app:tint="@color/pink_primary" />
+
                 <TextView
-                    style="@style/CategoryTextStyle"
-                    android:text="Beauty" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Beauty"
+                    android:textColor="@color/accent_green"
+                    android:textSize="12sp" />
+
             </LinearLayout>
 
-            <!-- Medical Item -->
             <LinearLayout
                 android:id="@+id/categoryMedical"
-                style="@style/CategoryItemStyle">
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+
                 <ImageView
-                    style="@style/CategoryIconStyle"
-                    android:src="@drawable/ic_medical" />
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_medical"
+                    app:tint="@color/pink_primary" />
+
                 <TextView
-                    style="@style/CategoryTextStyle"
-                    android:text="Medical" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Medical"
+                    android:textColor="@color/accent_green"
+                    android:textSize="12sp" />
             </LinearLayout>
         </GridLayout>
 
-        <View
+        <Space
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <!-- Save Button (Matches btnRegister design) -->
+        <!-- Save Button -->
         <Button
             android:id="@+id/btnCheck"
             android:layout_width="match_parent"
             android:layout_height="58dp"
             android:layout_marginTop="32dp"
             android:layout_marginBottom="16dp"
-            android:backgroundTint="#168FDB"
-            android:text="Save"
+            android:backgroundTint="@color/pink_primary"
+            android:text="Save Expense"
             android:textAllCaps="false"
-            android:textColor="#000000"
+            android:textColor="@color/white"
             android:textSize="16sp"
             android:textStyle="bold"
             app:cornerRadius="14dp" />

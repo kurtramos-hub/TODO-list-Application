@@ -14,24 +14,32 @@ import com.google.firebase.auth.FirebaseAuth;
 
 public class ForgotPasswordActivity extends AppCompatActivity {
 
-    EditText resetEmail;
-    Button btnSend;
-    ImageButton backButton;
-    FirebaseAuth mAuth;
+    private EditText resetEmail;
+    private Button btnSend;
+    private ImageButton backButton;
+    private TextView tvTerms;
+    private FirebaseAuth mAuth;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_forgot_password);
 
+        initViews();
+        setupClickListeners();
+    }
+
+    private void initViews() {
         resetEmail = findViewById(R.id.resetEmail);
         btnSend = findViewById(R.id.btnSend);
         backButton = findViewById(R.id.backButton);
+        tvTerms = findViewById(R.id.tvTerms);
         mAuth = FirebaseAuth.getInstance();
+    }
 
+    private void setupClickListeners() {
         btnSend.setOnClickListener(v -> {
             String email = resetEmail.getText().toString().trim();
-
             if (email.isEmpty()) {
                 resetEmail.setError("Email is required");
                 return;
@@ -47,6 +55,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
                     );
         });
 
+        tvTerms.setOnClickListener(v -> startActivity(new Intent(this, TermsActivity.class)));
         backButton.setOnClickListener(v -> finish());
     }
 }

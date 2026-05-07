@@ -14,7 +14,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 
-
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
@@ -23,24 +22,28 @@ import com.google.android.gms.common.api.ApiException;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.GoogleAuthProvider;
 
-
 public class LoginActivity extends AppCompatActivity {
 
-    EditText loginEmail, loginPassword;
-    Button btnLogin;
-    AppCompatButton btnGoogleLogin;
-    TextView goToRegister, forgotPassword;
-    ImageButton backButton;
-    FirebaseAuth mAuth;
-    GoogleSignInClient googleSignInClient;
-
-    ActivityResultLauncher<Intent> googleLauncher;
+    private EditText loginEmail, loginPassword;
+    private Button btnLogin;
+    private AppCompatButton btnGoogleLogin;
+    private TextView goToRegister, forgotPassword;
+    private ImageButton backButton;
+    private FirebaseAuth mAuth;
+    private GoogleSignInClient googleSignInClient;
+    private ActivityResultLauncher<Intent> googleLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
+        initViews();
+        setupGoogleSignIn();
+        setupClickListeners();
+    }
+
+    private void initViews() {
         loginEmail = findViewById(R.id.loginEmail);
         loginPassword = findViewById(R.id.loginPassword);
         btnLogin = findViewById(R.id.btnLogin);
@@ -48,9 +51,10 @@ public class LoginActivity extends AppCompatActivity {
         goToRegister = findViewById(R.id.goToRegister);
         backButton = findViewById(R.id.backButton);
         forgotPassword = findViewById(R.id.forgotPassword);
-
         mAuth = FirebaseAuth.getInstance();
+    }
 
+    private void setupGoogleSignIn() {
         GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestIdToken(getString(R.string.default_web_client_id))
                 .requestEmail()
@@ -65,71 +69,42 @@ public class LoginActivity extends AppCompatActivity {
                         GoogleSignInAccount account = GoogleSignIn
                                 .getSignedInAccountFromIntent(result.getData())
                                 .getResult(ApiException.class);
-
-                        firebaseAuthWithGoogle(account.getIdToken());
-
+                        if (account != null) firebaseAuthWithGoogle(account.getIdToken());
                     } catch (ApiException e) {
-                        Toast.makeText(this, "Google Sign-In failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "Google Sign-In failed", Toast.LENGTH_SHORT).show();
                     }
                 }
         );
+    }
 
+    private void setupClickListeners() {
         btnLogin.setOnClickListener(v -> loginWithEmail());
-
-        btnGoogleLogin.setOnClickListener(v -> {
-            Intent signInIntent = googleSignInClient.getSignInIntent();
-            googleLauncher.launch(signInIntent);
-        });
-
+        btnGoogleLogin.setOnClickListener(v -> googleLauncher.launch(googleSignInClient.getSignInIntent()));
         goToRegister.setOnClickListener(v -> {
-            startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
+            startActivity(new Intent(this, RegisterActivity.class));
             finish();
         });
-
         backButton.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    LoginActivity.this,
-                    RegisterActivity.class
-            );
-
-            startActivity(intent);
-
-            overridePendingTransition(
-                    R.anim.slide_in_left,
-                    R.anim.slide_out_right
-            );
-
+            startActivity(new Intent(this, LandingActivity.class));
             finish();
         });
-
-        forgotPassword.setOnClickListener(v -> {
-            startActivity(new Intent(LoginActivity.this, ForgotPasswordActivity.class));
-        });
+        forgotPassword.setOnClickListener(v -> startActivity(new Intent(this, ForgotPasswordActivity.class)));
     }
 
     private void loginWithEmail() {
         String email = loginEmail.getText().toString().trim();
         String password = loginPassword.getText().toString().trim();
 
-        if (TextUtils.isEmpty(email)) {
-            loginEmail.setError("Email is required");
-            return;
-        }
-
-        if (TextUtils.isEmpty(password)) {
-            loginPassword.setError("Password is required");
-            return;
-        }
+        if (TextUtils.isEmpty(email)) { loginEmail.setError("Required"); return; }
+        if (TextUtils.isEmpty(password)) { loginPassword.setError("Required"); return; }
 
         mAuth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
-                        Toast.makeText(this, "Login Successful", Toast.LENGTH_SHORT).show();
                         startActivity(new Intent(this, DashboardActivity.class));
                         finish();
                     } else {
-                        Toast.makeText(this, "Error: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "Login Failed: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
     }
@@ -138,11 +113,8 @@ public class LoginActivity extends AppCompatActivity {
         mAuth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null))
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
-                        Toast.makeText(this, "Google Login Successful", Toast.LENGTH_SHORT).show();
                         startActivity(new Intent(this, DashboardActivity.class));
                         finish();
-                    } else {
-                        Toast.makeText(this, "Firebase Google Auth failed", Toast.LENGTH_LONG).show();
                     }
                 });
     }
